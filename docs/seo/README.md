@@ -18,6 +18,12 @@ Every Claude session (any account, any agent) reads these files before it writes
 | `research/shopify-wordpress-serp-notes.md` | Top 10 per keyword (23 Shopify / WordPress keywords) with DR, page-type mix, gaps and People Also Ask. | Live |
 | `research/shopify-wordpress-report.md` | Full analysis and proposals for `/services/shopify-development`, `/services/wordpress-development` and `/packages/wordpress-care-plan`: primary keyword change, secondaries, quick wins, blog ideas, DR 0 strategy, backlink chances. | Proposal |
 | `research/shopify-wordpress-report.pdf` | Readable PDF of the report: summary and action list on page 1, then tables. | Proposal |
+| `research/ai-dev-keywords.csv` | AI developer (Claude, OpenAI, Gemini) and AI coding consulting keywords: Keyword Planner US volume ranges, competition, bids in PKR, Ahrefs free KD, intent, blog-only flag (November 30, 2026). | Live |
+| `research/vibe-coding-keywords.csv` | Vibe coding rescue keywords (fix vibe coded app, Lovable / Bolt / Supabase developers): same columns; Ahrefs free has no KD for this group yet (November 30, 2026). | Live |
+| `research/ai-dev-vibe-coding-competitors.csv` | The 15 sites with Ahrefs DR 0–15 in the Google US top 20 for AI developer and vibe coding keywords: page type, word count, H1/H2, pricing, FAQ, schema, US signal. | Live |
+| `research/ai-dev-vibe-coding-serp-notes.md` | Google US top 20 per keyword with DR, People Also Ask, entities and content gaps. | Live |
+| `research/ai-dev-vibe-coding-report.md` | Summary and proposals: hire AI developer page, AI integration page, conditional fix vibe coded app page; keywords not yet checked against keyword-map.md. | Proposal |
+| `research/ai-dev-vibe-coding-report.pdf` | Readable PDF of the report. | Proposal |
 | `../../content/briefs/shopify-development.md`, `../../content/briefs/wordpress-development.md` | Content briefs (content.md §4) for the two service pages, based on this research. | Proposal |
 | `research/kd.md` | Keyword difficulty and top 10 sites (DR) for every primary keyword. Filled by hand with the free Ahrefs checker. | To fill |
 | `competitors.md` | Deep review of the low-DR competitors: page structure, titles, FAQs, schema, internal links, blog topics, trust signals, and the gap list for us. | Planned |
