@@ -270,6 +270,76 @@
   background: linear-gradient(135deg, var(--color-accent-from), var(--color-accent-to));
 }
 
+/* Process steps that light up in turn. */
+.lit-step {
+  position: relative;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+/* Animated chat window. */
+.chat-demo {
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-card);
+}
+
+.chat-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.125rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-demo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  min-height: 22rem;
+  padding: 1.125rem;
+}
+
+.chat-line {
+  max-width: 85%;
+  padding: 0.625rem 0.875rem;
+  font-size: var(--text-small);
+  line-height: 1.45;
+  border-radius: var(--radius-md);
+}
+
+.chat-bubble-customer {
+  align-self: flex-end;
+  color: var(--color-on-accent);
+  background: linear-gradient(135deg, var(--color-accent-from), var(--color-accent-to));
+  border-bottom-right-radius: 0.25rem;
+}
+
+.chat-bubble-agent {
+  align-self: flex-start;
+  background: var(--color-surface-strong);
+  border: 1px solid var(--color-border);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.chat-event {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--color-lime-text);
+  background: var(--color-lime-soft);
+  border: 1px solid color-mix(in srgb, var(--color-lime) 35%, transparent);
+  border-radius: var(--radius-pill);
+}
+
 /*
  * Motion. Each ".seq-item" gets a glow in its turn: --seq-i is its place, --seq-sub a small offset
  * inside a row, --seq-n the number of turns in one loop. Text is never hidden, so a frozen frame is
@@ -299,6 +369,11 @@
 
   [data-inview="true"] .hub-pulse {
     animation: hub-travel calc(var(--seq-n, 6) * 1.1s) ease-in calc(var(--seq-i, 0) * 1.1s) infinite;
+  }
+
+  [data-inview="true"] .chat-line {
+    animation: chat-in calc(var(--seq-n, 6) * 1.2s + 3s) ease-out calc(var(--seq-i, 0) * 1.2s)
+      infinite both;
   }
 
   [data-inview="true"] .hub-center {
@@ -356,5 +431,23 @@
   }
   30% {
     transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
+/* A chat line pops in at its turn, stays, then clears before the next loop. */
+@keyframes chat-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  6%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: none;
   }
 }

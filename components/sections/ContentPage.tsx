@@ -26,8 +26,10 @@ import { PageHero } from "./PageHero.tsx";
 import { Process } from "./Process.tsx";
 import { QuoteSection } from "./QuoteSection.tsx";
 import { BuildsSection } from "./refresh/BuildsSection.tsx";
+import { ChatDemoSection } from "./refresh/ChatDemo.tsx";
 import { FixFlowSection } from "./refresh/FixFlowSection.tsx";
 import { IconCardsSection } from "./refresh/IconCards.tsx";
+import { LitStepsSection } from "./refresh/LitSteps.tsx";
 import { ProofSlot } from "./refresh/ProofSlot.tsx";
 
 function BlockSection({ block }: { block: Block }) {
@@ -70,6 +72,10 @@ function BlockSection({ block }: { block: Block }) {
       return <FixFlowSection block={block} />;
     case "builds":
       return <BuildsSection block={block} />;
+    case "lit-steps":
+      return <LitStepsSection block={block} />;
+    case "chat-demo":
+      return <ChatDemoSection block={block} />;
     case "slot":
       return <ProofSlot slot={block} />;
   }

@@ -356,8 +356,35 @@ export interface SlotBlock {
   category: string;
 }
 
+/** Numbered steps with icons that light up in turn (a row on wide screens, a column on phones). */
+export interface LitStepsBlock extends BlockBase {
+  kind: "lit-steps";
+  steps: readonly { title: string; text: string; icon: IconName }[];
+  outro?: string;
+}
+
+/**
+ * Icon cards beside a small animated chat: the messages appear in turn, then the events (lead
+ * saved, call booked). The chat is a picture; `demo.caption` says what it shows.
+ */
+export interface ChatDemoBlock extends BlockBase {
+  kind: "chat-demo";
+  items: readonly IconCard[];
+  demo: {
+    caption: string;
+    /** Who the chat is with, shown in the panel header, for example "Website chat". */
+    channel: string;
+    messages: readonly { from: "customer" | "agent"; text: string }[];
+    events: readonly { icon: IconName; text: string }[];
+    media?: MediaImage;
+  };
+  outro?: Rich;
+}
+
 export type Block =
   | CallFlowBlock
+  | LitStepsBlock
+  | ChatDemoBlock
   | IconCardsBlock
   | FixFlowBlock
   | BuildsBlock

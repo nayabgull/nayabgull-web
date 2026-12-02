@@ -6,16 +6,17 @@ import { AgentFlow } from "@/components/sections/blocks/AgentFlow.tsx";
 import { CompareSection } from "@/components/sections/blocks/CompareSection.tsx";
 import { ExplainerSection } from "@/components/sections/blocks/ExplainerSection.tsx";
 import { FeaturesSection } from "@/components/sections/blocks/FeaturesSection.tsx";
-import { StepperSection } from "@/components/sections/blocks/StepperSection.tsx";
 import { UseCasesSection } from "@/components/sections/blocks/UseCasesSection.tsx";
 import { ContentPage } from "@/components/sections/ContentPage.tsx";
+import { ChatDemoSection } from "@/components/sections/refresh/ChatDemo.tsx";
+import { LitStepsSection } from "@/components/sections/refresh/LitSteps.tsx";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs.tsx";
 import {
   aiAgentDevelopment as content,
   PENDING_FAQ,
 } from "@/content/pages/ai-agent-development.ts";
 import { aiAutomationAgency } from "@/content/pages/ai-automation-agency.ts";
-import type { Block } from "@/content/pages/types.ts";
+import type { AgentFlowBlock, Block } from "@/content/pages/types.ts";
 import { pagePrices } from "@/content/pages/types.ts";
 import { words } from "@/lib/content/readability.ts";
 import { keywordFor } from "@/lib/seo/keywords.ts";
@@ -189,18 +190,29 @@ describe("AI agent development page", () => {
   });
 });
 
-describe("AgentFlow", () => {
-  const flow = block("agent-flow");
+/**
+ * AgentFlow is no longer on this page (its steps moved into "Our AI Agent Development Process, Step
+ * by Step", approved by Nayab 2026-12-02). The component stays, tested with its own fixture.
+ */
+const AGENT_FLOW: AgentFlowBlock = {
+  kind: "agent-flow",
+  id: "how-it-works",
+  eyebrow: "How it works",
+  heading: "How does an AI agent work, step by step?",
+  footer: "One job, five steps.",
+  steps: (["Trigger", "Understands", "Uses your tools", "Acts", "Human handoff"] as const).map(
+    (label, index) => ({
+      label,
+      title: `Step ${index + 1} title`,
+      text: `What happens in step ${index + 1}.`,
+      example: `Example: case ${index + 1}.`,
+      icon: "check",
+    }),
+  ),
+};
 
-  it("walks trigger, understands, uses your tools, acts and human handoff", () => {
-    expect(flow.steps.map((step) => step.label)).toEqual([
-      "Trigger",
-      "Understands",
-      "Uses your tools",
-      "Acts",
-      "Human handoff",
-    ]);
-  });
+describe("AgentFlow", () => {
+  const flow = AGENT_FLOW;
 
   it("is one radio group with the first step open, a panel per step and no script", () => {
     const { container } = render(<AgentFlow block={flow} />);
@@ -356,18 +368,44 @@ describe("UseCasesSection", () => {
   });
 });
 
-describe("StepperSection", () => {
-  it("numbers the five process steps without timelines", () => {
-    const stepper = block("stepper");
-    const { container } = render(<StepperSection block={stepper} />);
+describe("Our AI agent development process", () => {
+  it("merges the agent flow into five lit steps that name its parts", () => {
+    const steps = block("lit-steps");
+    expect(steps.heading).toBe("Our AI Agent Development Process, Step by Step");
+    const { container } = render(<LitStepsSection block={steps} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
-    expect(container.querySelector("ol")?.getAttribute("style")).toContain("--stepper-count: 5");
-    expect(stepper.steps.map((step) => step.title)).toEqual([
-      "Discovery and Planning",
-      "AI Agent Design",
-      "Development and Integration",
-      "Testing and Review",
-      "Deployment and Support",
-    ]);
+    expect(container.querySelectorAll(".seq-item")).toHaveLength(5);
+    const text = steps.steps.map((step) => step.text.toLowerCase()).join(" ");
+    for (const term of ["tool calling", "knowledge base", "webhooks", "human handoff"]) {
+      expect(text).toContain(term);
+    }
+    expect(content.blocks.some((candidate) => candidate.kind === "agent-flow")).toBe(false);
+    expect(content.blocks.some((candidate) => candidate.kind === "stepper")).toBe(false);
+  });
+});
+
+describe("Why choose our AI agent development services", () => {
+  it("shows the reasons beside a chat: two agent questions, lead saved, booking made", () => {
+    const why = block("chat-demo");
+    expect(why.heading).toBe("Why Choose Our AI Agent Development Services?");
+    expect(why.demo.messages.filter((message) => message.from === "agent")).toHaveLength(2);
+    expect(why.demo.events.map((event) => event.icon)).toEqual(["crm", "calendar"]);
+    const { container } = render(<ChatDemoSection block={why} />);
+    expect(container.querySelector(".chat-demo [aria-hidden='true']")).not.toBeNull();
+    expect(screen.getByText(why.demo.caption)).toBeInTheDocument();
+    expect(container.querySelectorAll(".chat-line")).toHaveLength(7);
+  });
+});
+
+describe("closing", () => {
+  it("ends with the CtaCard: free demo to the hero form and a contact link, no closing form", () => {
+    expect(content.ctaCard).toEqual({
+      heading: "Start with one task your team repeats every day.",
+      text: "Show us the job, and we'll build you a free demo agent.",
+      button: { label: "Get a free demo", href: "#hero-quote" },
+      link: { label: "Or contact us", href: "/contact" },
+    });
+    expect(html.match(/<form/g)).toHaveLength(1);
+    expect(content.hero.eyebrow).toBeUndefined();
   });
 });
