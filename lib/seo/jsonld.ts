@@ -200,6 +200,89 @@ export function blogPosting(input: BlogPostingInput): JsonLdNode {
   };
 }
 
+export interface ArticleInput {
+  headline: string;
+  description: string;
+  /** Site-relative path of the article. */
+  path: string;
+  /** Absolute or site-relative URL of a crawlable 1200×630 image. */
+  image: string;
+  /** ISO 8601. */
+  datePublished: string;
+  dateModified: string;
+  author: ArticleAuthorInput;
+  section?: string | undefined;
+  /** Site-relative paths of the service pages the article is about. */
+  about?: readonly string[];
+}
+
+/** Article (seo.md §6, case studies): author Person, both dates and image. */
+export function article(input: ArticleInput): JsonLdNode {
+  const url = `${SITE_URL}${input.path}`;
+  const authorUrl = `${SITE_URL}${input.author.path}`;
+  const about = (input.about ?? []).map((path) => ({ "@id": `${SITE_URL}${path}#service` }));
+  return {
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: input.headline,
+    description: input.description,
+    url,
+    mainEntityOfPage: url,
+    image: absolute(input.image),
+    datePublished: input.datePublished,
+    dateModified: input.dateModified,
+    inLanguage: "en-US",
+    author: {
+      "@type": "Person",
+      "@id": `${authorUrl}#person`,
+      name: input.author.name,
+      url: authorUrl,
+      ...(input.author.jobTitle ? { jobTitle: input.author.jobTitle } : {}),
+      ...withSameAs(input.author.sameAs),
+    },
+    publisher: { "@id": ORGANIZATION_ID },
+    isPartOf: { "@id": WEBSITE_ID },
+    ...(input.section ? { articleSection: input.section } : {}),
+    ...(about.length > 0 ? { about } : {}),
+  };
+}
+
+export interface CollectionPageInput {
+  name: string;
+  description: string;
+  /** Site-relative path of the list page. */
+  path: string;
+  /** Site-relative paths of the items the page visibly lists, in order. */
+  items: readonly { name: string; path: string }[];
+}
+
+/** CollectionPage with an ItemList of what the page shows (the case study hub). */
+export function collectionPage(input: CollectionPageInput): JsonLdNode {
+  const url = `${SITE_URL}${input.path}`;
+  return {
+    "@type": "CollectionPage",
+    "@id": `${url}#page`,
+    name: input.name,
+    description: input.description,
+    url,
+    inLanguage: "en-US",
+    isPartOf: { "@id": WEBSITE_ID },
+    ...(input.items.length > 0
+      ? {
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: input.items.map((item, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              name: item.name,
+              url: `${SITE_URL}${item.path}`,
+            })),
+          },
+        }
+      : {}),
+  };
+}
+
 export function graph(nodes: readonly JsonLdNode[]): JsonLdGraph {
   return { "@context": "https://schema.org", "@graph": [...nodes] };
 }

@@ -54,6 +54,7 @@ Google guidance followed: people-first helpful content, E-E-A-T, Core Web Vitals
 | Hub, service, industry, package | + `Service` (with `provider`, `areaServed: US`, `Offer` when a price is shown), `FAQPage` when an FAQ is visible |
 | Blog post | + `BlogPosting` (author `Person`, `datePublished`, `dateModified`, `image`) |
 | Case study | + `Article` |
+| Case study hub (`/case-studies`, page type `case-study-hub`) | + `CollectionPage` listing the case studies it shows |
 | Free tool | + `WebApplication` |
 
 - Never add self-serving `Review` / `AggregateRating` on the organisation or services.
@@ -90,3 +91,4 @@ Google guidance followed: people-first helpful content, E-E-A-T, Core Web Vitals
 | Package page | 600 | Fixed price, scope, timeline, what's excluded, buy/book CTA |
 | Blog post | 1,500 | Direct answer in first 60 words, TOC, FAQ, author box, updated date |
 | Case study | 800 | Problem, solution, stack, measurable result (real and approved) |
+| Case study hub | — | Links to the newest published case studies, how results are checked, CTA; `noindex, follow` and out of the sitemap and menu until the first case study is published |

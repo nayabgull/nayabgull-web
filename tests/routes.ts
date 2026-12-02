@@ -12,3 +12,10 @@ export { NOINDEX_ROUTES };
 
 /** Every public route. The browser tests (a11y, responsive) visit all of them. */
 export { ALL_ROUTES };
+
+/**
+ * Pages whose content comes from the CMS but that always answer 200: the case study hub (noindex
+ * until the first case study is published). The browser tests (a11y, responsive layout) visit them;
+ * they have no visual baseline, because their content changes without a deploy.
+ */
+export const CMS_ROUTES: readonly string[] = ["/case-studies"];

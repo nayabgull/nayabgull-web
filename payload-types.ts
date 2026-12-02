@@ -289,7 +289,7 @@ export interface Post {
    */
   heroImage: number | Media;
   /**
-   * The page this post links up to. One of: /gohighlevel-agency, /ai-automation-agency, /ai-automation-agency/ai-agent-development, /industries/roofing-hvac-website-design, /services/web-design-development, /hire-full-stack-developer, /pricing
+   * The page this post links up to. One of: /gohighlevel-agency, /gohighlevel-agency/workflows-automation, /gohighlevel-agency/custom-crm-development, /gohighlevel-agency/api-integrations, /ai-automation-agency, /ai-automation-agency/ai-agent-development, /ai-automation-agency/n8n-automation-agency, /ai-automation-agency/ai-receptionist-for-small-business, /ai-automation-agency/business-process-automation-services, /ai-automation-agency/ai-chatbot-development, /industries/roofing-hvac-website-design, /industries/contractor-website-design, /industries/law-firm-website-design, /industries/real-estate-website-design, /industries/dental-medical-website-design, /industries, /services/web-design-development, /services/nextjs-react-development, /services/wordpress-development, /services/shopify-development, /hire-full-stack-developer, /hire-saas-developer, /pricing
    */
   hub: string;
   category: number | Category;
@@ -443,20 +443,130 @@ export interface CaseStudy {
    * Lowercase, hyphens, at most 5 words, no dates. Changing it needs a 301 redirect.
    */
   slug: string;
-  author: number | Author;
   /**
-   * Only a client who approved being named.
+   * Service pages show case studies by category.
+   */
+  category:
+    | 'ai-agents'
+    | 'ai-receptionist'
+    | 'chatbots'
+    | 'gohighlevel'
+    | 'automation'
+    | 'websites'
+    | 'shopify-wordpress'
+    | 'other';
+  /**
+   * The client's industry in plain words, e.g. "Law firm" or "Roofing".
+   */
+  industry: string;
+  /**
+   * Optional. Only a client who approved being named. Leave empty to keep the client anonymous.
    */
   client?: string | null;
+  /**
+   * Tick only when the client approved showing their name. Without it, publishing is blocked while a name is filled in.
+   */
+  clientApproved?: boolean | null;
+  /**
+   * The client's problem before the project, in their words where you can.
+   */
+  problem: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * What you built and how it fixed the problem.
+   */
+  solution: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Tools and tech, e.g. GoHighLevel, Vapi, Next.js. At least one.
+   */
   stack?: string[] | null;
   /**
-   * A measurable result Nayab confirmed. Never an estimate.
+   * How long the project took, e.g. "3 weeks".
+   */
+  timeline?: string | null;
+  /**
+   * Measured results, most important first. The first two show on the case study cards. Never an estimate.
+   */
+  results?:
+    | {
+        /**
+         * What was measured, e.g. "Response time".
+         */
+        label: string;
+        /**
+         * The measured value, e.g. "under 60 seconds".
+         */
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The main result in one or two sentences. A measurable result Nayab confirmed. Never an estimate.
    */
   result: string;
   /**
    * Tick only when the result is real and the client approved sharing it.
    */
   resultApproved?: boolean | null;
+  /**
+   * Optional. The client's own words, exactly as they wrote or said them.
+   */
+  quote?: string | null;
+  /**
+   * Tick only when the client approved publishing the quote. Without it, publishing is blocked while a quote is filled in.
+   */
+  quoteApproved?: boolean | null;
+  /**
+   * Shown on the page and on the cards. The media item's alt text is checked when you publish.
+   */
+  coverImage: number | Media;
+  /**
+   * Optional screenshots. Every image needs alt text.
+   */
+  gallery?: (number | Media)[] | null;
+  /**
+   * The service pages this case study proves (1–4). One of: /gohighlevel-agency, /gohighlevel-agency/workflows-automation, /gohighlevel-agency/custom-crm-development, /gohighlevel-agency/api-integrations, /ai-automation-agency, /ai-automation-agency/ai-agent-development, /ai-automation-agency/n8n-automation-agency, /ai-automation-agency/ai-receptionist-for-small-business, /ai-automation-agency/business-process-automation-services, /ai-automation-agency/ai-chatbot-development, /industries/roofing-hvac-website-design, /industries/contractor-website-design, /industries/law-firm-website-design, /industries/real-estate-website-design, /industries/dental-medical-website-design, /industries, /services/web-design-development, /services/nextjs-react-development, /services/wordpress-development, /services/shopify-development, /hire-full-stack-developer, /hire-saas-developer
+   */
+  relatedPages?: string[] | null;
+  author: number | Author;
+  /**
+   * Filled in on the first publish if empty.
+   */
+  datePublished?: string | null;
+  /**
+   * Set automatically every time the case study is published.
+   */
+  dateModified?: string | null;
+  /**
+   * The rest of the story: details, lessons, what changed for the client. Start at H2; one H2 must contain the primary keyword. Problem, solution, results and this field together need 800+ words.
+   */
   content: {
     root: {
       type: string;
@@ -906,11 +1016,31 @@ export interface IndustriesSelect<T extends boolean = true> {
 export interface CaseStudiesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
-  author?: T;
+  category?: T;
+  industry?: T;
   client?: T;
+  clientApproved?: T;
+  problem?: T;
+  solution?: T;
   stack?: T;
+  timeline?: T;
+  results?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
   result?: T;
   resultApproved?: T;
+  quote?: T;
+  quoteApproved?: T;
+  coverImage?: T;
+  gallery?: T;
+  relatedPages?: T;
+  author?: T;
+  datePublished?: T;
+  dateModified?: T;
   content?: T;
   seo?:
     | T
