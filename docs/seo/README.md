@@ -19,7 +19,8 @@ Every Claude session (any account, any agent) reads these files before it writes
 | `research/shopify-wordpress-report.md` | Full analysis and proposals for `/services/shopify-development`, `/services/wordpress-development` and `/packages/wordpress-care-plan`: primary keyword change, secondaries, quick wins, blog ideas, DR 0 strategy, backlink chances. | Proposal |
 | `research/shopify-wordpress-report.pdf` | Readable PDF of the report: summary and action list on page 1, then tables. | Proposal |
 | `../../content/briefs/shopify-development.md`, `../../content/briefs/wordpress-development.md` | Content briefs (content.md §4) for the two service pages, based on this research. | Proposal |
-| `research/kd.md` | Keyword difficulty and top 10 sites (DR) for every primary keyword. Filled by hand with the free Ahrefs checker. | To fill |
+| `research/kd.md` | Keyword difficulty and top 10 sites (DR) for every primary keyword. 18 rows filled on December 2, 2026 from Ahrefs Keywords Explorer; the rest still to fill. | Partly filled |
+| `research/ahrefs-serp-2026-12-02.md` | Ahrefs (United States, December 2, 2026): Keywords Explorer SERP overview for 17 primary keywords (KD, US volume, top 10 with DR and page type) and free-checker KD for 15 secondary keywords. 23 secondary keywords still unchecked (Cloudflare check stopped the free tool). | Live |
 | `competitors.md` | Deep review of the low-DR competitors: page structure, titles, FAQs, schema, internal links, blog topics, trust signals, and the gap list for us. | Planned |
 | `offpage-plan.md` | White-hat backlinks, free directories, LinkedIn and Facebook groups, linkable assets, 12-week blog calendar, AI search (GEO). | Planned |
 | `reviews/YYYY-MM.md` | Monthly Search Console review: positions 8–20, low CTR pages, new queries, next 5 actions. | After launch |
