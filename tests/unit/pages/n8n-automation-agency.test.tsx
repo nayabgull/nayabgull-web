@@ -71,9 +71,10 @@ describe("n8n automation agency page", () => {
   });
 
   it("stays short: at least 1,200 words on the page, at most 1,500 words of written copy", () => {
-    // bodyText also counts the two forms and the buttons; paragraphs are the copy itself.
+    // bodyText also counts the two forms and the buttons; copyParagraphs are the copy itself,
+    // outside the shared lead form (approved by Nayab 2026-12-02).
     expect(words(page.bodyText).length).toBeGreaterThanOrEqual(1200);
-    expect(words(page.paragraphs.join(" ")).length).toBeLessThanOrEqual(1500);
+    expect(words(page.copyParagraphs.join(" ")).length).toBeLessThanOrEqual(1500);
   });
 
   it("reads easily: Flesch Reading Ease of at least 65", () => {

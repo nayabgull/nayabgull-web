@@ -1,6 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
+import { CONSENT_LABEL, SMS_CONSENT_LABEL } from "../../lib/leads/consent.ts";
 import { BUSINESS_TYPES, SERVICES } from "../../lib/leads/options.ts";
 
 /**
@@ -8,11 +9,13 @@ import { BUSINESS_TYPES, SERVICES } from "../../lib/leads/options.ts";
  * lead. That keeps them safe for the post-deploy smoke test against production.
  */
 async function fillInvalid(form: Locator) {
-  await form.getByLabel("Name").fill("Playwright Test");
-  await form.getByLabel("Email").fill("test@example.com");
-  await form.getByLabel("Phone").fill("abc");
+  await form.getByLabel("Name", { exact: true }).fill("Playwright Test");
+  await form.getByLabel("Email", { exact: true }).fill("test@example.com");
+  await form.getByLabel("Phone (optional)", { exact: true }).fill("abc");
   await form.getByLabel("Business type").selectOption({ label: "Roofing" });
   await form.getByLabel("What you need").selectOption({ label: "Full system" });
+  await form.getByLabel("Your message").fill("Playwright test message.");
+  await form.getByLabel(CONSENT_LABEL).check();
 }
 
 test.describe("homepage quote forms", () => {
@@ -46,9 +49,60 @@ test.describe("homepage quote forms", () => {
     await fillInvalid(form);
     await form.getByRole("button", { name: "Get my free quote" }).click();
     await expect(form.getByRole("alert")).toContainText("Please fix the marked fields");
-    await expect(form.getByLabel("Phone")).toHaveAttribute("aria-invalid", "true");
+    await expect(form.getByLabel("Phone (optional)", { exact: true })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
     await expect(form.getByText("Please enter a valid phone number.")).toBeVisible();
-    await expect(form.getByLabel("Name")).toHaveValue("Playwright Test");
+    await expect(form.getByLabel("Name", { exact: true })).toHaveValue("Playwright Test");
+  });
+
+  test("counts the message live and the browser enforces its limits", async ({ page }) => {
+    await page.goto("/");
+    const form = page.getByRole("form", { name: "Get a free quote" });
+    const message = form.getByLabel("Your message");
+    await expect(message).toHaveAttribute("minlength", "10");
+    await expect(message).toHaveAttribute("maxlength", "1000");
+    await expect(form.getByText("0 / 1,000 characters")).toBeVisible();
+    await message.fill("Hello there");
+    await expect(form.getByText("11 / 1,000 characters")).toBeVisible();
+    await message.fill("x".repeat(1200));
+    await expect(message).toHaveValue("x".repeat(1000));
+    await expect(form.getByText("1,000 / 1,000 characters")).toBeVisible();
+  });
+
+  test("needs the contact consent; texts stay optional; both legal pages are linked", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const form = page.getByRole("form", { name: "Get a free quote" });
+    await fillInvalid(form);
+    await form.getByLabel("Phone (optional)", { exact: true }).fill("");
+    const consent = form.getByLabel(CONSENT_LABEL);
+    await consent.uncheck();
+    await expect(form.getByLabel(SMS_CONSENT_LABEL)).not.toBeChecked();
+    await form.getByRole("button", { name: "Get my free quote" }).click();
+    // The browser blocks the send: nothing reaches the server and the page stays put.
+    expect(await consent.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true);
+    await expect(page).toHaveURL("/");
+    await expect(form.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/privacy-policy",
+    );
+    await expect(form.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+  });
+
+  test("the checkboxes are full 44 px tap targets and toggle by their label", async ({ page }) => {
+    await page.goto("/");
+    const form = page.getByRole("form", { name: "Get a free quote" });
+    const sms = form.getByLabel(SMS_CONSENT_LABEL);
+    const box = await sms.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await form.getByText("Text me about my request too").click();
+    await expect(sms).toBeChecked();
+    await sms.press("Space");
+    await expect(sms).not.toBeChecked();
   });
 
   test("loads no Turnstile script before the form is focused", async ({ page }) => {
@@ -68,7 +122,7 @@ test.describe("quote form without JavaScript", () => {
     await form.getByRole("button", { name: "Get my free quote" }).click();
     await expect(page.getByRole("alert")).toContainText("Please fix the marked fields");
     await expect(page.getByText("Please enter a valid phone number.")).toBeVisible();
-    await expect(page.getByLabel("Name")).toHaveValue("Playwright Test");
+    await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Playwright Test");
   });
 });
 

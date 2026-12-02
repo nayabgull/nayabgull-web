@@ -5,7 +5,7 @@ import { extractLexical, lexicalBlocks } from "../content/lexical.ts";
 import { words } from "../content/readability.ts";
 import type { Issue } from "../seo/issue.ts";
 import type { KeywordEntry } from "../seo/keywords.ts";
-import { ALL_ROUTES } from "../seo/routes.ts";
+import { ALL_ROUTES, REDIRECT_ONLY_ROUTES } from "../seo/routes.ts";
 import { sitePath, SITE_URL } from "../seo/site.ts";
 
 import { validateAlt } from "./alt.ts";
@@ -51,9 +51,12 @@ export function postTemplateLinks(hub: string | undefined): string[] {
 const isInternal = (href: string): boolean =>
   (href.startsWith("/") && !href.startsWith("//")) || href.startsWith(SITE_URL);
 
-/** A body link must point at a real public page: a launch page or another blog URL. */
+/**
+ * A body link must point at a real public page: a launch page or another blog URL. Never /admin,
+ * /api or a page reached only by a redirect (/thank-you).
+ */
 function isKnownTarget(path: string): boolean {
-  if (/^\/(admin|api)(\/|$)/.test(path)) return false;
+  if (/^\/(admin|api)(\/|$)/.test(path) || REDIRECT_ONLY_ROUTES.includes(path)) return false;
   return ALL_ROUTES.includes(path) || path.startsWith(`${BLOG_PATH}/`) || path === BLOG_PATH;
 }
 

@@ -289,7 +289,7 @@ export interface Post {
    */
   heroImage: number | Media;
   /**
-   * The page this post links up to. One of: /gohighlevel-agency, /ai-automation-agency, /ai-automation-agency/ai-agent-development, /industries/roofing-hvac-website-design, /services/web-design-development, /hire-full-stack-developer, /pricing
+   * The page this post links up to. One of: /gohighlevel-agency, /gohighlevel-agency/workflows-automation, /gohighlevel-agency/custom-crm-development, /gohighlevel-agency/api-integrations, /ai-automation-agency, /ai-automation-agency/ai-agent-development, /ai-automation-agency/n8n-automation-agency, /ai-automation-agency/ai-receptionist-for-small-business, /ai-automation-agency/business-process-automation-services, /ai-automation-agency/ai-chatbot-development, /industries/roofing-hvac-website-design, /industries/contractor-website-design, /industries/law-firm-website-design, /industries/real-estate-website-design, /industries/dental-medical-website-design, /industries, /services/web-design-development, /services/nextjs-react-development, /services/wordpress-development, /services/shopify-development, /hire-full-stack-developer, /hire-saas-developer, /pricing
    */
   hub: string;
   category: number | Category;
@@ -581,8 +581,21 @@ export interface Lead {
     | 'ai-agent'
     | 'ai-automation'
     | 'full-system'
-    | 'not-sure';
+    | 'custom-project'
+    | 'other';
   message?: string | null;
+  /**
+   * Agreed to be contacted by email or phone about this request. Leads sent before December 2, 2026 have no consent record.
+   */
+  consent: boolean;
+  /**
+   * Agreed to receive text messages (optional on the form).
+   */
+  smsConsent?: boolean | null;
+  /**
+   * Server time when the form was sent with the consent box checked.
+   */
+  consentAt?: string | null;
   /**
    * Quote request or custom demo request.
    */
@@ -946,6 +959,9 @@ export interface LeadsSelect<T extends boolean = true> {
   businessType?: T;
   service?: T;
   message?: T;
+  consent?: T;
+  smsConsent?: T;
+  consentAt?: T;
   type?: T;
   sourcePage?: T;
   status?: T;

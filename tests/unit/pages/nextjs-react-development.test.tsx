@@ -80,7 +80,8 @@ describe("Next.js and React development page", () => {
   it("is short and easy: 1,200 to 1,500 words of copy, reading ease 65 or more", () => {
     const stats = readability(page.paragraphs.join(" "));
     expect(stats.words).toBeGreaterThanOrEqual(1200);
-    expect(stats.words).toBeLessThanOrEqual(1500);
+    // Maximum: the page's own copy, outside the shared lead form (approved by Nayab 2026-12-02).
+    expect(words(page.copyParagraphs.join(" ")).length).toBeLessThanOrEqual(1500);
     expect(stats.readingEase).toBeGreaterThanOrEqual(65);
     expect(words(page.bodyText).length).toBeGreaterThanOrEqual(1200);
   });

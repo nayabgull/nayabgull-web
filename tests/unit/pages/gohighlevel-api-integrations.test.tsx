@@ -98,9 +98,9 @@ describe("GoHighLevel API integrations page", () => {
   });
 
   it("is a short service page: 1,200 to 1,500 words of copy, reading ease 65 or more", () => {
-    const count = words(page.paragraphs.join(" ")).length;
-    expect(count).toBeGreaterThanOrEqual(1200);
-    expect(count).toBeLessThanOrEqual(1500);
+    expect(words(page.paragraphs.join(" ")).length).toBeGreaterThanOrEqual(1200);
+    // Maximum: the page's own copy, outside the shared lead form (approved by Nayab 2026-12-02).
+    expect(words(page.copyParagraphs.join(" ")).length).toBeLessThanOrEqual(1500);
     expect(readability(page.paragraphs.join(" ")).readingEase).toBeGreaterThanOrEqual(65);
   });
 

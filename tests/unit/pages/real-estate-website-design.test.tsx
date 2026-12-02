@@ -86,9 +86,9 @@ describe("Real estate website design page", () => {
   });
 
   it("is a full industry page of 1,500 to 2,000 words", () => {
-    const count = words(page.bodyText).length;
-    expect(count).toBeGreaterThanOrEqual(1500);
-    expect(count).toBeLessThanOrEqual(2000);
+    expect(words(page.bodyText).length).toBeGreaterThanOrEqual(1500);
+    // Maximum: the page's own copy, outside the shared lead form (approved by Nayab 2026-12-02).
+    expect(words(page.copyText).length).toBeLessThanOrEqual(2000);
   });
 
   it("puts the primary keyword in the title, the meta description, the H1 and an H2", () => {
