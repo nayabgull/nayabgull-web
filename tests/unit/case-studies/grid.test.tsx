@@ -18,12 +18,16 @@ vi.mock("@/lib/case-studies/data.ts", () => ({
 const { CaseStudyGrid, CaseStudyGridView } =
   await import("@/components/sections/CaseStudyGrid.tsx");
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 const props = { id: "proof", eyebrow: "Proof", heading: "Recent AI projects" };
 
 describe("CaseStudyGrid", () => {
-  it("renders nothing at all when no case study matches", async () => {
+  it("renders nothing at all in production when no case study matches", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
     state.studies = [summary({ category: "websites" })];
     const { container } = render(
       await CaseStudyGrid({ ...props, filter: { categories: ["ai-agents"] } }),
@@ -31,7 +35,8 @@ describe("CaseStudyGrid", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("renders the fallback instead when one is given", async () => {
+  it("renders the fallback instead in production when one is given", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
     state.studies = [];
     render(await CaseStudyGrid({ ...props, fallback: <p>Ask for a free demo.</p> }));
     expect(screen.getByText("Ask for a free demo.")).toBeTruthy();
@@ -64,5 +69,27 @@ describe("CaseStudyGrid", () => {
     );
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.queryByRole("term")).toBeNull();
+  });
+});
+
+describe("CaseStudyGrid SAMPLE card (design review)", () => {
+  for (const env of ["preview", "development", ""]) {
+    it(`shows one SAMPLE card with a Sample badge and no link in an empty slot (VERCEL_ENV="${env}")`, async () => {
+      vi.stubEnv("VERCEL_ENV", env);
+      state.studies = [];
+      render(await CaseStudyGrid({ ...props, filter: { categories: ["ai-agents"] } }));
+      const card = screen.getByRole("article");
+      expect(within(card).getByText("Sample")).toBeTruthy();
+      expect(within(card).getByRole("heading", { level: 3 }).textContent).toMatch(/^SAMPLE:/);
+      expect(within(card).queryByRole("link")).toBeNull();
+    });
+  }
+
+  it("never shows the SAMPLE card next to real case studies", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    state.studies = [summary()];
+    render(await CaseStudyGrid(props));
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.queryByText("Sample")).toBeNull();
   });
 });

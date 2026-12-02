@@ -30,16 +30,32 @@ export function CaseStudyCard({
           sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
           className="aspect-[16/9] h-auto w-full border-b border-border object-cover"
         />
+      ) : study.sample ? (
+        <div
+          aria-hidden="true"
+          className="aspect-[16/9] w-full border-b border-border bg-surface-strong"
+        />
       ) : null}
       <div className="flex flex-1 flex-col p-5 sm:p-6">
+        {study.sample ? (
+          <p className="mb-2">
+            <span className="inline-block rounded-pill border border-accent px-3 py-1 text-small font-semibold text-accent">
+              Sample
+            </span>
+          </p>
+        ) : null}
         <p className="text-small text-text-muted">
           <span className="font-semibold text-accent">{categoryLabel(study.category)}</span>
           {study.industry ? <> · {study.industry}</> : null}
         </p>
         <Heading className="mt-2 text-h3 leading-snug font-bold break-words">
-          <Link href={caseStudyPath(study.slug)} prefetch={false} className="text-link">
-            {study.title}
-          </Link>
+          {study.sample ? (
+            study.title
+          ) : (
+            <Link href={caseStudyPath(study.slug)} prefetch={false} className="text-link">
+              {study.title}
+            </Link>
+          )}
         </Heading>
         {results.length > 0 ? (
           <dl className="mt-4 grid gap-3 @sm:grid-cols-2">
@@ -50,6 +66,9 @@ export function CaseStudyCard({
               </div>
             ))}
           </dl>
+        ) : null}
+        {study.sample ? (
+          <p className="mt-4 text-small text-text-muted">{study.description}</p>
         ) : null}
       </div>
     </article>

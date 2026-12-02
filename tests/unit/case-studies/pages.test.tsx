@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CaseStudy, CaseStudySummary } from "@/lib/case-studies/types.ts";
 import type * as Keywords from "@/lib/seo/keywords.ts";
@@ -65,13 +65,36 @@ const html = (element: React.ReactElement) =>
     </html>,
   );
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe("/case-studies hub", () => {
-  it("is noindex with no published case study, and lists none", async () => {
+  it("is noindex with no published case study, and lists none in production", async () => {
+    vi.stubEnv("VERCEL_ENV", "production");
     state.studies = [];
     expect((await hubMeta()).robots).toEqual({ index: false, follow: true });
     const page = snapshot(html(await HubPage()));
     expect(page.headings.map((h) => h.text)).not.toContain(CASE_STUDIES_COPY.hub.listHeading);
     expect(checkInternalLinks(page, "/case-studies")).toEqual([]);
+  });
+
+  it("shows the SAMPLE card outside production, still noindex, out of JSON-LD and every rule passes", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    state.studies = [];
+    expect((await hubMeta()).robots).toEqual({ index: false, follow: true });
+    const markup = html(await HubPage());
+    expect(markup).toContain("SAMPLE: Law Firm AI Receptionist Case Study");
+    const page = {
+      ...snapshot(markup),
+      title: CASE_STUDIES_COPY.hub.title,
+      metaDescription: CASE_STUDIES_COPY.hub.description,
+    };
+    expect(JSON.stringify(page.jsonLd)).not.toMatch(/sample/i);
+    const entry = keywordFor("/case-studies");
+    expect(checkHeadings(page, entry)).toEqual([]);
+    expect(checkInternalLinks(page, "/case-studies")).toEqual([]);
+    expect(auditContent({ ...page, entry })).toEqual([]);
   });
 
   it("is indexable once one is published and passes every SEO and content rule", async () => {

@@ -4,6 +4,7 @@ import { CaseStudyCard } from "@/components/case-studies/CaseStudyCard.tsx";
 import { Section } from "@/components/ui/Section.tsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.tsx";
 import { getPublishedCaseStudies } from "@/lib/case-studies/data.ts";
+import { withPreviewSample } from "@/lib/case-studies/sample.ts";
 import type { CaseStudySummary } from "@/lib/case-studies/types.ts";
 import type { CaseStudyFilter } from "@/lib/case-studies/view.ts";
 import { filterCaseStudies, MAX_GRID_CARDS } from "@/lib/case-studies/view.ts";
@@ -47,13 +48,17 @@ export function CaseStudyGridView({
 
 /**
  * Published case studies for one page, filtered by category or by the page they prove. With none,
- * it renders `fallback` or nothing: never an empty box or placeholder text on the live site.
+ * it renders `fallback` or nothing in production: never an empty box or placeholder text on the live
+ * site. Local and preview builds show one SAMPLE card instead, for design review.
  */
 export async function CaseStudyGrid({
   filter,
   limit = MAX_GRID_CARDS,
   ...props
 }: CaseStudyGridProps) {
-  const studies = filterCaseStudies(await getPublishedCaseStudies(), filter, limit);
+  // Outside production an empty slot shows the SAMPLE card for design review (sample.ts).
+  const studies = withPreviewSample(
+    filterCaseStudies(await getPublishedCaseStudies(), filter, limit),
+  );
   return <CaseStudyGridView {...props} studies={studies} />;
 }

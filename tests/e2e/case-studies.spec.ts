@@ -43,8 +43,14 @@ test("the case study hub is noindex and hidden until a case study is published",
     await expect(robots).toHaveCount(0);
   } else {
     await expect(robots).toHaveAttribute("content", "noindex, follow");
-    // No empty list and no placeholder text while there is nothing to show.
-    await expect(page.getByRole("heading", { name: "Recent projects" })).toHaveCount(0);
+    // This build is not production (no VERCEL_ENV=production), so the empty hub shows the one
+    // SAMPLE card for design review: badged "Sample", no link, never in production
+    // (tests/unit/case-studies/sample.test.ts guards that).
+    const cards = page.getByRole("article");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.getByText("Sample", { exact: true })).toBeVisible();
+    await expect(cards.getByRole("heading")).toHaveText(/^SAMPLE:/);
+    await expect(cards.getByRole("link")).toHaveCount(0);
   }
   const og = await request.get("/og/case-studies/index");
   expect(og.status()).toBe(200);

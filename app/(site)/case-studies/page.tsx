@@ -10,6 +10,7 @@ import { CASE_STUDIES_COPY } from "@/lib/case-studies/copy.ts";
 import { getPublishedCaseStudies } from "@/lib/case-studies/data.ts";
 import { hubJsonLd } from "@/lib/case-studies/jsonld.ts";
 import { hubMetadata } from "@/lib/case-studies/metadata.ts";
+import { withPreviewSample } from "@/lib/case-studies/sample.ts";
 import { HUB_MAX_CARDS } from "@/lib/case-studies/view.ts";
 
 const COPY = CASE_STUDIES_COPY.hub;
@@ -23,10 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
  * is published; then it lists the newest ones (HUB_MAX_CARDS keeps it inside 3–8 internal links).
  */
 export default async function Page() {
-  const shown = (await getPublishedCaseStudies()).slice(0, HUB_MAX_CARDS);
+  const published = (await getPublishedCaseStudies()).slice(0, HUB_MAX_CARDS);
+  // JSON-LD, indexing and the sitemap use real case studies only; the SAMPLE card (local and
+  // previews only) is for design review.
+  const shown = withPreviewSample(published);
   return (
     <>
-      <JsonLd data={hubJsonLd(shown)} />
+      <JsonLd data={hubJsonLd(published)} />
       <Container className="max-w-5xl! pt-2 pb-section sm:pt-4">
         <Breadcrumbs current={COPY.name} />
         <h1 className="mt-4 text-display leading-[1.08] font-bold break-words">{COPY.h1}</h1>

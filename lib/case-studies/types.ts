@@ -11,6 +11,8 @@ export interface CaseStudyResult {
 
 /** A case study on a card: no body, so list queries stay small. */
 export interface CaseStudySummary {
+  /** Only the design-review SAMPLE card (sample.ts): it has no page and never shows in production. */
+  sample?: boolean;
   title: string;
   slug: string;
   category: CaseStudyCategory;
