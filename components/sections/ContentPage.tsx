@@ -25,6 +25,10 @@ import { LeadFlow } from "./LeadFlow.tsx";
 import { PageHero } from "./PageHero.tsx";
 import { Process } from "./Process.tsx";
 import { QuoteSection } from "./QuoteSection.tsx";
+import { BuildsSection } from "./refresh/BuildsSection.tsx";
+import { FixFlowSection } from "./refresh/FixFlowSection.tsx";
+import { IconCardsSection } from "./refresh/IconCards.tsx";
+import { ProofSlot } from "./refresh/ProofSlot.tsx";
 
 function BlockSection({ block }: { block: Block }) {
   switch (block.kind) {
@@ -60,6 +64,14 @@ function BlockSection({ block }: { block: Block }) {
       return <StepperSection block={block} />;
     case "two-way":
       return <TwoWaySection block={block} />;
+    case "icon-cards":
+      return <IconCardsSection block={block} />;
+    case "fix-flow":
+      return <FixFlowSection block={block} />;
+    case "builds":
+      return <BuildsSection block={block} />;
+    case "slot":
+      return <ProofSlot slot={block} />;
   }
 }
 

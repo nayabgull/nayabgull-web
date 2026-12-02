@@ -292,8 +292,76 @@ export interface CallFlowBlock extends BlockBase {
   footer: string;
 }
 
+/** A replaceable picture: a real screenshot from Payload Media takes the place of the drawn visual. */
+export interface MediaImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface IconCard {
+  title: string;
+  text: Rich;
+  icon: IconName;
+  /** The whole card becomes a link to this page; the label is the visible, descriptive anchor. */
+  link?: Link;
+}
+
+/** Cards with an icon tile, a border and a hover lift (components/sections/refresh/IconCards.tsx). */
+export interface IconCardsBlock extends BlockBase {
+  kind: "icon-cards";
+  columns: 2 | 3 | 4;
+  items: readonly IconCard[];
+  outro?: Rich;
+}
+
+/** Problem → AI step → result, one row per problem. The rows light up in turn. */
+export interface FixFlowBlock extends BlockBase {
+  kind: "fix-flow";
+  labels: { problem: string; step: string; result: string };
+  rows: readonly { problem: string; step: string; result: string; icon: IconName }[];
+  outro: string;
+}
+
+/**
+ * "What we build": linked icon cards, the integration hub (our tools around the business) and the
+ * steps of a build, which light up in turn.
+ */
+export interface BuildsBlock extends BlockBase {
+  kind: "builds";
+  items: readonly IconCard[];
+  hub: {
+    /** Center of the circle, for example "Your business". */
+    center: string;
+    /** Only tools we really use (G7). Shown as small monochrome labels. */
+    tools: readonly string[];
+    /** One visible sentence that names the tools (the drawing itself is decorative). */
+    caption: string;
+    media?: MediaImage;
+  };
+  stepsHeading: string;
+  steps: readonly { title: string; when: string; text: string }[];
+}
+
+/**
+ * Placeholder for real proof from the CMS: reviews (Reviews collection) or case studies
+ * (CaseStudyGrid), filtered by `category`. Renders nothing until those land. Never put dummy
+ * reviews or case studies in page content.
+ */
+export interface SlotBlock {
+  kind: "slot";
+  id: string;
+  source: "reviews" | "case-studies";
+  category: string;
+}
+
 export type Block =
   | CallFlowBlock
+  | IconCardsBlock
+  | FixFlowBlock
+  | BuildsBlock
+  | SlotBlock
   | ProseBlock
   | CardsBlock
   | StepsBlock
