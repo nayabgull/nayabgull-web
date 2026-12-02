@@ -37,7 +37,7 @@ export function FixFlowSection({ block }: { block: FixFlowBlock }) {
           <span className="w-6" />
           <span>{block.labels.result}</span>
         </div>
-        <ol className="grid gap-4">
+        <ol className="grid gap-10 md:gap-4">
           {block.rows.map((row, index) => {
             const Icon = ICONS[row.icon];
             return (

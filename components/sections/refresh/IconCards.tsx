@@ -10,7 +10,7 @@ import type { IconCard, IconCardsBlock } from "@/content/pages/types.ts";
 const COLUMNS = {
   2: "@2xl:grid-cols-2",
   3: "@2xl:grid-cols-2 @5xl:grid-cols-3",
-  4: "@2xl:grid-cols-2 @6xl:grid-cols-4",
+  4: "@2xl:grid-cols-2 @4xl:grid-cols-4",
 } as const;
 
 /**
