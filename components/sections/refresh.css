@@ -1,0 +1,115 @@
+/*
+ * Styles for the refreshed page design (AI automation pages first): section tones, the closing
+ * CtaCard, icon cards and the small explainer animations. Tokens only (frontend.md §4); motion uses
+ * transform and opacity, never touches the H1, and stops under prefers-reduced-motion.
+ * Dark values on :root, light values for data-theme="light" and for a light system preference.
+ */
+:root {
+  /* Soft green band that alternates with the brand blue page background. */
+  --color-tone-green: rgb(18 38 31 / 0.65);
+  --color-tone-line: rgb(110 231 183 / 0.12);
+  /* CtaCard: #12261F at 65%, thin mint border, teal glow under the button. */
+  --color-cta-bg: rgb(18 38 31 / 0.68);
+  --color-cta-border: rgb(110 231 183 / 0.2);
+  --color-cta-glow: rgb(45 212 191 / 0.55);
+  --color-node-on: rgb(34 211 238 / 0.16);
+  --shadow-lift: 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  --motion-step: 0.9s;
+}
+
+:root[data-theme="light"] {
+  --color-tone-green: rgb(220 243 232 / 0.7);
+  --color-tone-line: rgb(15 118 110 / 0.12);
+  --color-cta-bg: rgb(209 240 225 / 0.7);
+  --color-cta-border: rgb(15 118 110 / 0.2);
+  --color-cta-glow: rgb(14 116 144 / 0.4);
+  --color-node-on: rgb(14 116 144 / 0.1);
+  --shadow-lift: 0 18px 40px -22px rgb(15 30 70 / 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --color-tone-green: rgb(220 243 232 / 0.7);
+    --color-tone-line: rgb(15 118 110 / 0.12);
+    --color-cta-bg: rgb(209 240 225 / 0.7);
+    --color-cta-border: rgb(15 118 110 / 0.2);
+    --color-cta-glow: rgb(14 116 144 / 0.4);
+    --color-node-on: rgb(14 116 144 / 0.1);
+    --shadow-lift: 0 18px 40px -22px rgb(15 30 70 / 0.35);
+  }
+}
+
+/* Every second section gets the green tint, with a hairline above and below. */
+.section-tones > section:nth-of-type(even) {
+  background: var(--color-tone-green);
+  border-block: 1px solid var(--color-tone-line);
+}
+
+.cta-card {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-cta-bg);
+  border: 1px solid var(--color-cta-border);
+  border-radius: var(--radius-lg);
+}
+
+.cta-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent),
+    0 14px 40px -12px var(--color-cta-glow);
+}
+
+.cta-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 0.25em;
+}
+
+/* Icon cards: border, icon tile, gentle lift on hover. */
+.icon-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.icon-tile {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-accent);
+  background: var(--color-node-on);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+@media (hover: hover) {
+  .cta-link:hover {
+    color: var(--color-text);
+  }
+
+  .icon-card {
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .icon-card:hover,
+  .icon-card:focus-within {
+    transform: translateY(-4px);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-lift);
+  }
+}

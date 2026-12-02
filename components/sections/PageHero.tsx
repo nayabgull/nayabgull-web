@@ -62,18 +62,21 @@ function Ctas({ hero, centered }: { hero: PageHeroContent; centered: boolean }) 
 export function PageHero({
   content,
 }: {
-  content: Pick<PageContent, "hero" | "name" | "path" | "parent" | "request">;
+  content: Pick<PageContent, "hero" | "name" | "path" | "parent" | "request" | "voice">;
 }) {
   const { hero } = content;
   const centered = !hero.form;
   const copy = (
     <div className={centered ? "mx-auto max-w-3xl text-center" : ""}>
-      <span className="text-small font-semibold tracking-[0.16em] text-accent uppercase">
-        {hero.eyebrow}
-      </span>
+      {/* Same markup as before when there is an eyebrow, so pages that keep it do not move. */}
+      {hero.eyebrow ? (
+        <span className="text-small font-semibold tracking-[0.16em] text-accent uppercase">
+          {hero.eyebrow}
+        </span>
+      ) : null}
       <h1
         id="hero-heading"
-        className={`mt-3 leading-[1.08] font-bold break-words ${centered ? "text-display" : "max-w-[20ch] text-hero"}`}
+        className={`${hero.eyebrow ? "mt-3" : ""} leading-[1.08] font-bold break-words ${centered ? "text-display" : "max-w-[20ch] text-hero"}`}
       >
         {hero.headline.before}
         <span className="text-gradient">{hero.headline.highlight}</span>
@@ -82,8 +85,8 @@ export function PageHero({
       <p
         className={`mt-4 text-lead text-text-muted ${centered ? "mx-auto max-w-[60ch]" : "max-w-[52ch]"}`}
       >
-        {/* The same identity line opens every hero subline (content/home.ts). */}
-        {IDENTITY_LINE} {hero.lede}
+        {/* The identity line opens every "I" hero subline (content/home.ts); "we" pages skip it. */}
+        {content.voice === "we" ? hero.lede : `${IDENTITY_LINE} ${hero.lede}`}
       </p>
       <Proof facts={hero.proof} centered={centered} />
       {hero.callout ? <p className="mt-5 font-semibold">{hero.callout}</p> : null}

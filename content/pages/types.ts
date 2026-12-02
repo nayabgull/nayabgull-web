@@ -15,7 +15,8 @@ export interface LinkSpan {
 export type Rich = string | readonly (string | LinkSpan)[];
 
 export interface PageHero {
-  eyebrow: string;
+  /** Small label above the H1. Pages in the "we" voice (AI automation) leave it out. */
+  eyebrow?: string;
   headline: { before: string; highlight: string; after: string };
   lede: string;
   /** Only confirmed facts. Rendered as one line above the CTAs. */
@@ -350,6 +351,29 @@ export interface PageContent {
   person?: boolean;
   /** Legal pages only: `noindex, follow`, left out of the sitemap. */
   noindex?: boolean;
+  /**
+   * "we": the page speaks as "we/our" (content.md §1, approved by Nayab 2026-12-02). The hero then
+   * skips the "I run a small web development agency" line, and the page repeats WE_DIRECT_BENEFIT
+   * (content/voice.ts) instead of DIRECT_BENEFIT. Pages switch in stages; without it a page uses "I".
+   */
+  voice?: "we";
+  /** Alternate section backgrounds (brand blue and soft green) so sections read as separate. */
+  tones?: boolean;
+  /**
+   * Closing call-to-action card (components/sections/CtaCard.tsx). It replaces the closing quote
+   * form section; the hero form stays.
+   */
+  ctaCard?: CtaCardContent;
+}
+
+export interface CtaCardContent {
+  heading: string;
+  /** One short gray line, two lines at most on a phone. */
+  text: string;
+  /** The page's primary CTA again (content.md §5). */
+  button: Link;
+  /** Small text link next to the button. */
+  link: Link;
 }
 
 /** Every "starts at" price on a page, in page order (also feeds the Offer JSON-LD). */

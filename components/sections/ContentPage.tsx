@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/seo/JsonLd.tsx";
-import { home } from "@/content/home.ts";
+import { DIRECT_BENEFIT, home } from "@/content/home.ts";
 import type { Block, PageContent } from "@/content/pages/types.ts";
+import { WE_DIRECT_BENEFIT } from "@/content/voice.ts";
 import { pageJsonLd } from "@/lib/seo/page-jsonld.ts";
 
 import { About } from "./About.tsx";
@@ -17,6 +18,8 @@ import { StepperSection } from "./blocks/StepperSection.tsx";
 import { TableSection } from "./blocks/TableSection.tsx";
 import { TwoWaySection } from "./blocks/TwoWaySection.tsx";
 import { UseCasesSection } from "./blocks/UseCasesSection.tsx";
+import { CtaCard } from "./CtaCard.tsx";
+import "./refresh.css";
 import { Faq } from "./Faq.tsx";
 import { LeadFlow } from "./LeadFlow.tsx";
 import { PageHero } from "./PageHero.tsx";
@@ -62,23 +65,35 @@ function BlockSection({ block }: { block: Block }) {
 
 /**
  * Every launch page except the homepage and /contact: hero, content blocks, FAQ, then the quote
- * form section with "Book a free call" that closes every page.
+ * form section with "Book a free call" that closes the page, or the CtaCard on refreshed pages.
  */
 export function ContentPage({ content }: { content: PageContent }) {
-  return (
+  const sections = (
     <>
-      <JsonLd data={pageJsonLd(content)} />
-      <PageHero content={content} />
       {content.blocks.map((block) => (
         <BlockSection key={block.id} block={block} />
       ))}
       {content.faq ? <Faq faq={content.faq} /> : null}
-      <QuoteSection
-        quote={{ ...home.quote, ...content.closing }}
-        source={content.path}
-        request={content.request}
-        band={content.closing?.band}
-      />
+    </>
+  );
+  return (
+    <>
+      <JsonLd data={pageJsonLd(content)} />
+      <PageHero content={content} />
+      {content.tones ? <div className="section-tones">{sections}</div> : sections}
+      {content.ctaCard ? (
+        <CtaCard
+          card={content.ctaCard}
+          note={content.voice === "we" ? WE_DIRECT_BENEFIT : DIRECT_BENEFIT}
+        />
+      ) : (
+        <QuoteSection
+          quote={{ ...home.quote, ...content.closing }}
+          source={content.path}
+          request={content.request}
+          band={content.closing?.band}
+        />
+      )}
     </>
   );
 }
