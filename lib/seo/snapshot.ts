@@ -29,11 +29,22 @@ export interface PageSnapshot {
   meta: Record<string, string>;
   headings: Heading[];
   jsonLd: string[];
-  /** Links inside `<main>` (or `<body>` when there is no `<main>`). */
+  /**
+   * Links inside `<main>` (or `<body>` when there is no `<main>`), outside any `<form>`. The lead
+   * form is shared site chrome like the header and footer, so its links (Privacy Policy, Terms) do
+   * not count toward the 3–8 internal links of seo.md §4 (approved by Nayab 2026-12-02). The link
+   * checker and the link graph still visit them.
+   */
   links: PageLink[];
   images: PageImage[];
   /** Visible body copy blocks (paragraphs, list items, quotes, table cells) in reading order. */
   paragraphs: string[];
+  /**
+   * `paragraphs` without the blocks inside a `<form>`: the page's own copy. Per-page maximum word
+   * counts use it, so the shared lead form never pushes a page over its limit (approved by Nayab
+   * 2026-12-02). Minimum word counts and readability still use the full page.
+   */
+  copyParagraphs: string[];
   /** All visible body copy, with navigation, header and footer removed. */
   bodyText: string;
   /**
@@ -77,6 +88,7 @@ export function snapshot(html: string): PageSnapshot {
   const links: PageLink[] = root
     .find("a[href]")
     .toArray()
+    .filter((el) => $(el).closest("form").length === 0)
     .map((el) => ({ href: $(el).attr("href") ?? "", text: clean($(el).text()) }));
 
   const body = $("body").clone();
@@ -85,12 +97,14 @@ export function snapshot(html: string): PageSnapshot {
     .remove();
   const withoutForms = body.clone();
   withoutForms.find("form").remove();
-  const paragraphs = body
+  const blocks = body
     .find("p, li, blockquote, td, dd")
     .toArray()
-    .filter((el) => $(el).find("p, li").length === 0)
-    .map((el) => clean($(el).text()))
-    .filter((text) => text !== "");
+    .filter((el) => $(el).find("p, li").length === 0);
+  const blockText = (els: typeof blocks): string[] =>
+    els.map((el) => clean($(el).text())).filter((text) => text !== "");
+  const paragraphs = blockText(blocks);
+  const copyParagraphs = blockText(blocks.filter((el) => $(el).closest("form").length === 0));
 
   return {
     lang: $("html").attr("lang"),
@@ -104,6 +118,7 @@ export function snapshot(html: string): PageSnapshot {
     links,
     images,
     paragraphs,
+    copyParagraphs,
     bodyText: clean(body.text()),
     copyText: clean(withoutForms.text()),
   };

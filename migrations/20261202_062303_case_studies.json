@@ -4626,6 +4626,26 @@
           "primaryKey": false,
           "notNull": false
         },
+        "consent": {
+          "name": "consent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "sms_consent": {
+          "name": "sms_consent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "consent_at": {
+          "name": "consent_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "type": {
           "name": "type",
           "type": "enum_leads_type",
@@ -5789,7 +5809,8 @@
         "ai-agent",
         "ai-automation",
         "full-system",
-        "not-sure"
+        "custom-project",
+        "other"
       ]
     },
     "public.enum_leads_type": {

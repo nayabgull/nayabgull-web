@@ -33,7 +33,7 @@ const indexableRoutes = [
 // Legal pages carry `noindex, follow` on purpose (seo.md §7), so Lighthouse's "is-crawlable" audit
 // can never pass on them. They run separately with only that audit skipped; every other audit and
 // budget is the same (approved by Nayab 2026-11-17, quality-gates.md).
-const noindexRoutes = ["/privacy-policy", "/terms"];
+const noindexRoutes = ["/privacy-policy", "/terms", "/thank-you"];
 // CMS pages (keep in sync with CMS_ROUTES in tests/routes.ts). The case study hub is `noindex, follow`
 // until the first case study is published, so it runs in the noindex pass until then (approved by
 // Nayab 2026-12-02). scripts/lhci.ts fetches each one and lists the indexable ones in

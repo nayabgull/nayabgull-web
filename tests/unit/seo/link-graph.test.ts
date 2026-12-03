@@ -57,4 +57,15 @@ describe("checkLinkGraph", () => {
     expect(issues.map((issue) => issue.rule)).toEqual(["orphan-page", "click-depth"]);
     expect(issues[1]?.message).toBe("/lost is not reachable from the homepage (max 3).");
   });
+
+  it("does not require a link or a click depth for a page reached only by a redirect", () => {
+    const pages = graph({ "/": ["/a"], "/a": [], "/thank-you": ["/", "/a"] });
+    expect(checkLinkGraph(pages, ["/thank-you"])).toEqual([]);
+    // Every other orphan still fails.
+    const lost = graph({ "/": [], "/thank-you": ["/"], "/lost": [] });
+    expect(checkLinkGraph(lost, ["/thank-you"]).map((issue) => issue.rule)).toEqual([
+      "orphan-page",
+      "click-depth",
+    ]);
+  });
 });

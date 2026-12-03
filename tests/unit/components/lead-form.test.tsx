@@ -4,11 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { submitLeadAction } from "@/app/(site)/actions.ts";
 import { LeadForm } from "@/components/forms/LeadForm.tsx";
+import { messageLength } from "@/components/forms/MessageField.tsx";
 import { Turnstile } from "@/components/forms/Turnstile.tsx";
 import { ContactPage } from "@/components/sections/ContactPage.tsx";
 import { MobileCtaBar } from "@/components/sections/MobileCtaBar.tsx";
 import { InView } from "@/components/ui/InView.tsx";
 import { contact } from "@/content/contact.ts";
+import { CONSENT_LABEL, SMS_CONSENT_LABEL } from "@/lib/leads/consent.ts";
 import type { LeadFormState } from "@/lib/leads/fields.ts";
 
 const action = vi.mocked(submitLeadAction);
@@ -63,7 +65,22 @@ describe("LeadForm", () => {
     expect(screen.getByLabelText("Phone (optional)")).not.toBeRequired();
     expect(screen.getByLabelText("Business type")).toBeRequired();
     expect(screen.getByLabelText("What you need")).toBeRequired();
-    expect(screen.getByLabelText("Short message (optional)")).not.toBeRequired();
+    const message = screen.getByLabelText("Your message (at least 10 characters)");
+    expect(message).toBeRequired();
+    expect(message).toHaveAttribute("minlength", "10");
+    expect(message).toHaveAttribute("maxlength", "1000");
+    expect(message).toHaveAccessibleDescription("0 / 1,000 characters");
+    expect(screen.getByRole("option", { name: "Custom project" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Not sure yet" })).toBeNull();
+    expect(screen.getByLabelText(CONSENT_LABEL)).toBeRequired();
+    expect(screen.getByLabelText(CONSENT_LABEL)).toHaveAttribute("name", "consent");
+    expect(screen.getByLabelText(SMS_CONSENT_LABEL)).not.toBeRequired();
+    expect(screen.getByLabelText(SMS_CONSENT_LABEL)).toHaveAttribute("name", "smsConsent");
+    expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/privacy-policy",
+    );
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
     expect(screen.getByRole("option", { name: "Dental/Medical" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Full system" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Get my free quote" })).toHaveAttribute(
@@ -136,15 +153,40 @@ describe("LeadForm", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Sam");
   });
 
-  it("replaces the form with the thank-you message after a successful send", async () => {
+  it("links the consent error to its checkbox and keeps both boxes as they were", async () => {
     await submitWith({
-      status: "success",
-      message: "Thanks! Your request is in.",
-      errors: {},
-      values: {},
+      status: "error",
+      message: "Please fix the marked fields and send the form again.",
+      errors: { consent: "Please agree to be contacted so I can reply to your request." },
+      values: { name: "Sam", smsConsent: "on", message: "Need a new website soon." },
     });
-    expect(await screen.findByRole("status")).toHaveTextContent("Thanks! Your request is in.");
-    expect(screen.queryByRole("form")).toBeNull();
+    const consent = await screen.findByLabelText(CONSENT_LABEL);
+    expect(consent).toHaveAttribute("aria-invalid", "true");
+    expect(consent).toHaveAccessibleDescription(
+      "Please agree to be contacted so I can reply to your request.",
+    );
+    expect(consent).not.toBeChecked();
+    expect(screen.getByLabelText(SMS_CONSENT_LABEL)).toBeChecked();
+    expect(
+      screen.getByLabelText("Your message (at least 10 characters)"),
+    ).toHaveAccessibleDescription("24 / 1,000 characters");
+  });
+
+  it("counts the message as the visitor types and warns only near the limit", () => {
+    render(
+      <>
+        <h2 id="t">Quote</h2>
+        <LeadForm source="/" labelledBy="t" />
+      </>,
+    );
+    const message = screen.getByLabelText("Your message (at least 10 characters)");
+    const live = document.querySelector('[aria-live="polite"]');
+    fireEvent.change(message, { target: { value: "Hello there" } });
+    expect(screen.getByText("11 / 1,000 characters")).toBeInTheDocument();
+    expect(live).toHaveTextContent("");
+    fireEvent.change(message, { target: { value: "a".repeat(950) } });
+    expect(screen.getByText("950 / 1,000 characters")).toBeInTheDocument();
+    expect(live).toHaveTextContent("50 characters left");
   });
 
   it("loads Turnstile only after the visitor focuses the form", () => {
@@ -157,6 +199,14 @@ describe("LeadForm", () => {
     expect(document.querySelector('script[src*="turnstile"]')).toBeNull();
     fireEvent.focus(screen.getByLabelText("Name"));
     expect(document.querySelector('script[src*="turnstile"]')).not.toBeNull();
+  });
+});
+
+describe("messageLength", () => {
+  it("counts a line break as one character, like maxlength and the server", () => {
+    expect(messageLength("a\r\nb")).toBe(3);
+    expect(messageLength("a\nb")).toBe(3);
+    expect(messageLength("a\rb")).toBe(3);
   });
 });
 

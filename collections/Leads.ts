@@ -27,6 +27,37 @@ export const Leads: CollectionConfig = {
     { name: "service", type: "select", required: true, options: [...SERVICES] },
     { name: "message", type: "textarea" },
     {
+      name: "consent",
+      type: "checkbox",
+      required: true,
+      defaultValue: false,
+      admin: {
+        readOnly: true,
+        description:
+          "Agreed to be contacted by email or phone about this request. Leads sent before December 2, 2026 have no consent record.",
+      },
+    },
+    {
+      name: "smsConsent",
+      label: "SMS consent",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        readOnly: true,
+        description: "Agreed to receive text messages (optional on the form).",
+      },
+    },
+    {
+      name: "consentAt",
+      label: "Consent given at",
+      type: "date",
+      admin: {
+        readOnly: true,
+        date: { pickerAppearance: "dayAndTime" },
+        description: "Server time when the form was sent with the consent box checked.",
+      },
+    },
+    {
       name: "type",
       type: "select",
       required: true,

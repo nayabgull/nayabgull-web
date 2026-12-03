@@ -5,7 +5,7 @@ import { keywordFor } from "../lib/seo/keywords.ts";
 import { allHrefs, checkLinkGraph, internalTargets } from "../lib/seo/link-graph.ts";
 import { checkRobotsTxt, checkSecurityHeaders, parseSitemap } from "../lib/seo/site-rules.ts";
 import { snapshot } from "../lib/seo/snapshot.ts";
-import { NOINDEX_ROUTES } from "../tests/routes.ts";
+import { NOINDEX_ROUTES, REDIRECT_ONLY_ROUTES } from "../tests/routes.ts";
 
 import type { PageResult } from "./lib/site.ts";
 import { discoverPaths, fetchOptional, fetchPath, run } from "./lib/site.ts";
@@ -83,7 +83,7 @@ async function auditLinkGraph(paths: readonly string[]): Promise<PageResult> {
     const hrefs = res.status === 200 ? allHrefs(res.body) : [];
     graph.set(path, internalTargets(path, hrefs));
   }
-  return { path: "(link graph)", issues: checkLinkGraph(graph) };
+  return { path: "(link graph)", issues: checkLinkGraph(graph, REDIRECT_ONLY_ROUTES) };
 }
 
 await run("SEO audit", async () => {

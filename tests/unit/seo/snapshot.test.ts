@@ -55,4 +55,17 @@ describe("snapshot", () => {
     expect(result.bodyText).toContain("Shopify store");
     expect(result.bodyText).toContain("Send my request");
   });
+
+  it("treats the shared lead form as site chrome for links and the page's own copy", () => {
+    const html = `<html><body><main>
+      <p>Page copy with <a href="/a">a link</a>.</p>
+      <form><p>I agree. See the <a href="/privacy-policy">Privacy Policy</a>.</p></form>
+    </main></body></html>`;
+    const form = snapshot(html);
+    expect(form.links).toEqual([{ href: "/a", text: "a link" }]);
+    expect(form.paragraphs).toEqual(["Page copy with a link.", "I agree. See the Privacy Policy."]);
+    expect(form.copyParagraphs).toEqual(["Page copy with a link."]);
+    expect(form.bodyText).toContain("Privacy Policy");
+    expect(form.copyText).not.toContain("Privacy Policy");
+  });
 });

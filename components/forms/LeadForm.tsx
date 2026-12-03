@@ -3,13 +3,14 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 
 import { submitLeadAction } from "@/app/(site)/actions.ts";
-import { CheckIcon } from "@/components/ui/icons.tsx";
 import { CALL_CTA } from "@/content/home.ts";
 import { HONEYPOT_FIELD, IDLE_STATE, SOURCE_FIELD, TYPE_FIELD } from "@/lib/leads/fields.ts";
 import type { LeadType, ServiceNeed } from "@/lib/leads/options.ts";
 import { BUSINESS_TYPES, SERVICES } from "@/lib/leads/options.ts";
 
-import { SelectField, TextAreaField, TextField } from "./Field.tsx";
+import { ConsentFields } from "./ConsentFields.tsx";
+import { SelectField, TextField } from "./Field.tsx";
+import { MessageField } from "./MessageField.tsx";
 import { Turnstile } from "./Turnstile.tsx";
 
 /** A demo request preselects its service; the visitor can still change it. */
@@ -36,7 +37,8 @@ export interface LeadFormProps {
 
 /**
  * Quote form (or demo request form, same fields). Rendered on the server and posted to a Server Action, so it works with JavaScript off.
- * With JavaScript on, errors and the thank-you message appear in place without a page reload.
+ * With JavaScript on, errors appear in place without a page reload. A successful submission
+ * redirects to /thank-you (with or without JavaScript).
  */
 const QUOTE_REQUEST: LeadRequest = { type: "quote" };
 
@@ -68,20 +70,6 @@ export function LeadForm({
     error: state.errors[name],
     defaultValue: state.values[name],
   });
-
-  if (state.status === "success") {
-    return (
-      <div role="status" className="flex items-start gap-3 rounded-md bg-lime-soft p-5">
-        <span
-          aria-hidden="true"
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-on-lime"
-        >
-          <CheckIcon className="size-4" />
-        </span>
-        <p className="font-semibold">{state.message}</p>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -128,12 +116,15 @@ export function LeadForm({
         required
         className="sm:col-span-2"
       />
-      <TextAreaField
-        {...field("message")}
-        label="Short message"
-        hint="optional"
+      <MessageField
+        // A refill after a server error remounts the box, so the counter starts from the refill.
+        key={state.values.message ?? ""}
+        id={`${id}-message`}
+        error={state.errors.message}
+        defaultValue={state.values.message}
         className="sm:col-span-2"
       />
+      <ConsentFields idPrefix={id} errors={state.errors} values={state.values} />
       {/* Honeypot: hidden from people and screen readers, tempting for bots. */}
       <div aria-hidden="true" className="hidden">
         <label>

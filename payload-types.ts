@@ -691,8 +691,21 @@ export interface Lead {
     | 'ai-agent'
     | 'ai-automation'
     | 'full-system'
-    | 'not-sure';
+    | 'custom-project'
+    | 'other';
   message?: string | null;
+  /**
+   * Agreed to be contacted by email or phone about this request. Leads sent before December 2, 2026 have no consent record.
+   */
+  consent: boolean;
+  /**
+   * Agreed to receive text messages (optional on the form).
+   */
+  smsConsent?: boolean | null;
+  /**
+   * Server time when the form was sent with the consent box checked.
+   */
+  consentAt?: string | null;
   /**
    * Quote request or custom demo request.
    */
@@ -1076,6 +1089,9 @@ export interface LeadsSelect<T extends boolean = true> {
   businessType?: T;
   service?: T;
   message?: T;
+  consent?: T;
+  smsConsent?: T;
+  consentAt?: T;
   type?: T;
   sourcePage?: T;
   status?: T;

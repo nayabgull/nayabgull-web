@@ -17,6 +17,9 @@ import type { LinkSpan, PageContent } from "./types.ts";
  */
 const UPDATED = "2026-11-14";
 const UPDATED_TEXT = "Last updated: November 14, 2026.";
+/** The privacy policy changed on its own: the quote form now saves consent choices. */
+const PRIVACY_UPDATED = "2026-12-02";
+const PRIVACY_UPDATED_TEXT = "Last updated: December 2, 2026.";
 
 const CONTACT: LinkSpan = { text: "the contact page", href: "/contact" };
 const PRIVACY: LinkSpan = { text: "Privacy Policy", href: "/privacy-policy" };
@@ -25,7 +28,7 @@ const TERMS: LinkSpan = { text: "Terms of Service", href: "/terms" };
 export const privacyPolicy: PageContent = {
   path: "/privacy-policy",
   name: "Privacy Policy",
-  updated: UPDATED,
+  updated: PRIVACY_UPDATED,
   noindex: true,
   meta: {
     title: "Privacy Policy for nayabgull.com | Nayab Gull",
@@ -47,7 +50,7 @@ export const privacyPolicy: PageContent = {
       eyebrow: "1",
       heading: "Who this policy covers",
       paragraphs: [
-        UPDATED_TEXT,
+        PRIVACY_UPDATED_TEXT,
         'This website belongs to Nayab Gull, a full-stack developer based in Lahore, Pakistan. In this policy, "I", "me" and "my" mean Nayab Gull. "You" means anyone who visits the site or contacts me through it.',
         [
           "This policy works together with my ",
@@ -65,6 +68,7 @@ export const privacyPolicy: PageContent = {
       bullets: [
         "Contact details you give me: your name, email address, phone number and business name.",
         "What you enter in the quote form: your name, email, phone number, business type, the service you need and your message.",
+        "Your consent choices on the quote form: that you agreed to be contacted, whether you agreed to texts, and the date and time you sent the form.",
         "What you tell me about your project when you book a call, fill in a form, email me or text me.",
         "Booking details, such as the time you pick for a call.",
         "Records of the messages you and I exchange, including texts and emails.",
