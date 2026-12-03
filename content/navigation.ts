@@ -104,17 +104,27 @@ export function navHrefs(): string[] {
 /** "Blog" joins the header and footer only while at least one post is published. */
 export const BLOG_LINK: Link = { label: "Blog", href: "/blog" };
 
-/** Header items, with "Blog" before "About" when the blog has a published post. */
-export function primaryNav(showBlog: boolean): readonly NavItem[] {
-  if (!showBlog) return PRIMARY_NAV;
-  const about = PRIMARY_NAV.findIndex((item) => !isNavGroup(item) && item.href === "/about");
-  return [...PRIMARY_NAV.slice(0, about), BLOG_LINK, ...PRIMARY_NAV.slice(about)];
+/** "Case studies" joins the header and footer only while at least one case study is published. */
+export const CASE_STUDIES_LINK: Link = { label: "Case studies", href: "/case-studies" };
+
+/** Links that appear only once their CMS content is published, in header order. */
+function cmsLinks(showBlog: boolean, showCaseStudies: boolean): Link[] {
+  return [...(showCaseStudies ? [CASE_STUDIES_LINK] : []), ...(showBlog ? [BLOG_LINK] : [])];
 }
 
-/** Footer groups, with "Blog" in Company when the blog has a published post. */
-export function footerNav(showBlog: boolean): readonly FooterGroup[] {
-  if (!showBlog) return FOOTER_NAV;
+/** Header items, with "Case studies" and "Blog" before "About" once they have published content. */
+export function primaryNav(showBlog: boolean, showCaseStudies = false): readonly NavItem[] {
+  const extra = cmsLinks(showBlog, showCaseStudies);
+  if (extra.length === 0) return PRIMARY_NAV;
+  const about = PRIMARY_NAV.findIndex((item) => !isNavGroup(item) && item.href === "/about");
+  return [...PRIMARY_NAV.slice(0, about), ...extra, ...PRIMARY_NAV.slice(about)];
+}
+
+/** Footer groups, with "Case studies" and "Blog" in Company once they have published content. */
+export function footerNav(showBlog: boolean, showCaseStudies = false): readonly FooterGroup[] {
+  const extra = cmsLinks(showBlog, showCaseStudies);
+  if (extra.length === 0) return FOOTER_NAV;
   return FOOTER_NAV.map((group) =>
-    group.title === "Company" ? { ...group, links: [...group.links, BLOG_LINK] } : group,
+    group.title === "Company" ? { ...group, links: [...group.links, ...extra] } : group,
   );
 }

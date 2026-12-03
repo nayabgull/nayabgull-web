@@ -6,6 +6,7 @@ import { MobileCtaBar } from "@/components/sections/MobileCtaBar.tsx";
 import { SiteFooter } from "@/components/sections/SiteFooter.tsx";
 import { SiteHeader } from "@/components/sections/SiteHeader.tsx";
 import { hasPublishedPosts } from "@/lib/blog/data.ts";
+import { hasPublishedCaseStudies } from "@/lib/case-studies/data.ts";
 import { NONCE_HEADER } from "@/lib/security/headers.ts";
 import { BRAND, SITE_URL } from "@/lib/seo/site.ts";
 import { THEME_INIT_SCRIPT } from "@/lib/theme.ts";
@@ -41,7 +42,10 @@ export default async function RootLayout({ children, aside }: LayoutProps<"/">) 
   // here also makes every page render per request, which nonces need.
   const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   // Cached and revalidated on publish (lib/blog/data.ts); false when the CMS is unreachable.
-  const showBlog = await hasPublishedPosts();
+  const [showBlog, showCaseStudies] = await Promise.all([
+    hasPublishedPosts(),
+    hasPublishedCaseStudies(),
+  ]);
   return (
     // data-theme is set before paint by THEME_INIT_SCRIPT, so React must not warn about it.
     <html lang="en-US" className={sora.variable} suppressHydrationWarning>
@@ -53,14 +57,14 @@ export default async function RootLayout({ children, aside }: LayoutProps<"/">) 
         />
       </head>
       <body>
-        <SiteHeader showBlog={showBlog} />
+        <SiteHeader showBlog={showBlog} showCaseStudies={showCaseStudies} />
         <main id="main" tabIndex={-1} className="outline-none">
           {children}
         </main>
         {/* Complementary content of a page (a blog post's author box and related posts), outside
             <main> as a top-level landmark. Empty on every other route (@aside/default.tsx). */}
         {aside}
-        <SiteFooter showBlog={showBlog} />
+        <SiteFooter showBlog={showBlog} showCaseStudies={showCaseStudies} />
         <MobileCtaBar />
       </body>
     </html>

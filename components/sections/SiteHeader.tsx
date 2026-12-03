@@ -105,10 +105,17 @@ function MobileNav({ items }: { items: readonly NavItem[] }) {
  * Sticky on every page: logo, navigation to real pages, theme toggle and the "Book a free call" button.
  * Links use prefetch={false} site-wide: pages render per request (the CSP nonce needs that), so a
  * prefetch would only make the server render pages nobody asked for. "Blog" shows only while at
- * least one post is published (`showBlog`).
+ * least one post is published (`showBlog`), "Case studies" while at least one case study is
+ * (`showCaseStudies`).
  */
-export function SiteHeader({ showBlog = false }: { showBlog?: boolean }) {
-  const items = primaryNav(showBlog);
+export function SiteHeader({
+  showBlog = false,
+  showCaseStudies = false,
+}: {
+  showBlog?: boolean;
+  showCaseStudies?: boolean;
+}) {
+  const items = primaryNav(showBlog, showCaseStudies);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg">
       <a

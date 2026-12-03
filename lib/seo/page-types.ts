@@ -9,6 +9,8 @@ export type PageType =
   | "package"
   | "blog"
   | "case-study"
+  /** The /case-studies list page (approved by Nayab 2026-12-02, seo.md §6 and §10). */
+  | "case-study-hub"
   | "tool";
 
 /** Minimum body words per page type (seo.md §10). Types not listed there have no minimum. */
@@ -46,6 +48,8 @@ export function requiredSchemaTypes(type: PageType): string[] {
       return [...base, "BlogPosting"];
     case "case-study":
       return [...base, "Article"];
+    case "case-study-hub":
+      return [...base, "CollectionPage"];
     case "tool":
       return [...base, "WebApplication"];
     case "pricing":
