@@ -143,6 +143,7 @@ function snapshotFor(candidate: PublishCandidate, path: string): PageSnapshot {
     links: copy.links,
     images: [],
     paragraphs,
+    copyParagraphs: paragraphs,
     bodyText,
     copyText: bodyText,
   };

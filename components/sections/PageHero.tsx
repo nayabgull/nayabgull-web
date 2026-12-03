@@ -112,7 +112,7 @@ export function PageHero({
         {hero.form ? (
           <div
             // A hero with extra intro text starts at the top, so its CTAs stay above the fold.
-            className={`mt-2 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] ${hero.body ? "items-start lg:pt-6" : "items-center"}`}
+            className={`mt-2 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] ${hero.body ? "items-start lg:pt-6" : "items-center lg:items-start"}`}
           >
             {copy}
             <QuoteCard

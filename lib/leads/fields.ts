@@ -8,8 +8,22 @@ export const LEAD_FIELDS = [
   "businessType",
   "service",
   "message",
+  "consent",
+  "smsConsent",
 ] as const;
 export type LeadField = (typeof LEAD_FIELDS)[number];
+
+/** Required checkbox: the visitor agrees to be contacted by email or phone about the request. */
+export const CONSENT_FIELD = "consent";
+/** Optional checkbox: text messages. Never a condition of the request (A2P 10DLC, CTIA guidance). */
+export const SMS_CONSENT_FIELD = "smsConsent";
+
+/** Message length limits, shared by the live counter in the form and the Zod schema. */
+export const MESSAGE_MIN = 10;
+export const MESSAGE_MAX = 1000;
+
+/** Where the visitor lands after a successful submission (`noindex, follow`, never in the sitemap). */
+export const THANK_YOU_PATH = "/thank-you";
 
 /** Hidden field real visitors never see. Bots fill it in, and the submission is dropped. */
 export const HONEYPOT_FIELD = "company_website";

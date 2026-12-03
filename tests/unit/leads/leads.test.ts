@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { leadDocument } from "@/lib/leads/document.ts";
 import { IDLE_STATE } from "@/lib/leads/fields.ts";
 import { describeLead, notifyNewLead } from "@/lib/leads/notify.ts";
 import {
@@ -22,6 +23,7 @@ const GOOD = {
   businessType: "roofing",
   service: "full-system",
   message: "Need a new site before storm season.",
+  consent: "on",
   source: "/contact",
 };
 
@@ -65,7 +67,8 @@ describe("lead options", () => {
       ["ai-agent", "AI agent"],
       ["ai-automation", "Automation (n8n, Zapier, workflows)"],
       ["full-system", "Full system"],
-      ["not-sure", "Not sure yet"],
+      ["custom-project", "Custom project"],
+      ["other", "Other"],
     ]);
     expect(BUSINESS_TYPES.map((o) => o.value)).toEqual(
       expect.arrayContaining(["ecommerce", "saas"]),
@@ -98,13 +101,27 @@ describe("parseLead", () => {
     }
   });
 
+  it('no longer offers "Not sure yet": saved leads became "Other" in the migration', () => {
+    expect(values(SERVICES)).not.toContain("not-sure");
+    expect(parseLead(form({ ...GOOD, service: "not-sure" })).ok).toBe(false);
+  });
+
   it("rejects a service that is not offered", () => {
     expect(parseLead(form({ ...GOOD, service: "seo" })).ok).toBe(false);
   });
 
   it("accepts a complete form and trims the text", () => {
     const parsed = parseLead(form(GOOD));
-    expect(parsed).toEqual({ ok: true, lead: { ...GOOD, type: "quote", name: "Sam Roofer" } });
+    expect(parsed).toEqual({
+      ok: true,
+      lead: {
+        ...GOOD,
+        type: "quote",
+        name: "Sam Roofer",
+        consent: true,
+        smsConsent: false,
+      },
+    });
   });
 
   it("reads the request type, and treats anything else as a quote request", () => {
@@ -120,14 +137,55 @@ describe("parseLead", () => {
     expect(demo.ok && demo.lead.service).toBe("ai-agent");
   });
 
-  it("lets phone and message stay empty", () => {
-    const parsed = parseLead(form({ ...GOOD, phone: "", message: undefined }));
-    expect(parsed.ok).toBe(true);
+  it("lets the phone stay empty", () => {
+    expect(parseLead(form({ ...GOOD, phone: "" })).ok).toBe(true);
+  });
+
+  it("requires a message of 10 to 1,000 characters after trimming", () => {
+    const error = (message?: string) => {
+      const parsed = parseLead(form({ ...GOOD, message }));
+      return parsed.ok ? "" : parsed.errors.message;
+    };
+    const tooShort = "Please write at least 10 characters about your project.";
+    expect(error(undefined)).toBe(tooShort);
+    expect(error("")).toBe(tooShort);
+    expect(error("   Ten chars!   ")).toBe("");
+    expect(error("  123456789  ")).toBe(tooShort);
+    expect(error("x".repeat(10))).toBe("");
+    expect(error("x".repeat(1000))).toBe("");
+    expect(error(` ${"x".repeat(1000)} `)).toBe("");
+    expect(error("x".repeat(1001))).toBe("Please keep your message to 1,000 characters or fewer.");
+  });
+
+  it("counts a CRLF line break as one character, like the browser's maxlength", () => {
+    const lines = `${"x".repeat(499)}\r\n${"y".repeat(500)}`;
+    const parsed = parseLead(form({ ...GOOD, message: lines }));
+    expect(parsed.ok && parsed.lead.message).toBe(`${"x".repeat(499)}\n${"y".repeat(500)}`);
+  });
+
+  it("requires the contact consent box, and reads the optional text box", () => {
+    const missing = parseLead(form({ ...GOOD, consent: undefined }));
+    expect(missing).toEqual({
+      ok: false,
+      errors: { consent: "Please agree to be contacted so I can reply to your request." },
+    });
+    expect(parseLead(form({ ...GOOD, consent: "yes" })).ok).toBe(false);
+    const withSms = parseLead(form({ ...GOOD, smsConsent: "on" }));
+    expect(withSms.ok && withSms.lead.smsConsent).toBe(true);
+    const forged = parseLead(form({ ...GOOD, smsConsent: "true" }));
+    expect(forged.ok && forged.lead.smsConsent).toBe(false);
   });
 
   it("returns one plain message per bad field", () => {
     const parsed = parseLead(
-      form({ name: "", email: "not-an-email", phone: "abc", businessType: "", service: "seo" }),
+      form({
+        name: "",
+        email: "not-an-email",
+        phone: "abc",
+        businessType: "",
+        service: "seo",
+        message: "hi",
+      }),
     );
     expect(parsed).toEqual({
       ok: false,
@@ -137,13 +195,15 @@ describe("parseLead", () => {
         phone: "Please enter a valid phone number.",
         businessType: "Please pick your business type.",
         service: "Please pick what you need.",
+        message: "Please write at least 10 characters about your project.",
+        consent: "Please agree to be contacted so I can reply to your request.",
       },
     });
   });
 
   it("limits field length", () => {
-    const parsed = parseLead(form({ ...GOOD, message: "x".repeat(1001) }));
-    expect(parsed.ok ? "" : parsed.errors.message).toContain("1000");
+    const parsed = parseLead(form({ ...GOOD, name: "x".repeat(81) }));
+    expect(parsed.ok ? "" : parsed.errors.name).toBe("Keep this under 80 characters.");
   });
 
   it("falls back to / when the source is missing or not a site path", () => {
@@ -264,7 +324,32 @@ describe("describeLead", () => {
       service: "AI receptionist",
       type: "Demo",
       message: "Need a new site before storm season.",
+      smsConsent: "No",
       source: "/contact",
+    });
+    const sms = parseLead(form({ ...GOOD, smsConsent: "on" }));
+    expect(sms.ok && describeLead(sms.lead).smsConsent).toBe("Yes");
+  });
+});
+
+describe("leadDocument", () => {
+  it("maps a lead to the Payload document with the server time of the consent", () => {
+    const parsed = parseLead(form({ ...GOOD, smsConsent: "on" }));
+    if (!parsed.ok) throw new Error("expected a valid lead");
+    const now = new Date("2026-12-02T10:30:00.000Z");
+    expect(leadDocument(parsed.lead, now)).toEqual({
+      name: "Sam Roofer",
+      email: "sam@example.com",
+      phone: "(512) 555-0100",
+      businessType: "roofing",
+      service: "full-system",
+      message: "Need a new site before storm season.",
+      consent: true,
+      smsConsent: true,
+      consentAt: "2026-12-02T10:30:00.000Z",
+      type: "quote",
+      sourcePage: "/contact",
+      status: "new",
     });
   });
 });
