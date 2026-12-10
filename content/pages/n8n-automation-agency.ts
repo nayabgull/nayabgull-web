@@ -8,8 +8,8 @@ import type { PageContent } from "./types.ts";
  * Brief: content/briefs/n8n-automation-agency.md.
  * Refresh (approved by Nayab 2026-12-02): "we" voice, no hero eyebrow, a lead-flow animation in
  * "What is n8n automation", icon cards, lit process steps, a case-study slot and a closing CtaCard
- * instead of the closing form. The two FAQ answers Nayab confirmed on 2026-11-17 keep their "I"
- * wording until she approves a "we" version.
+ * instead of the closing form. The two FAQ answers Nayab confirmed on 2026-11-17 are now in the
+ * "we" voice with the same facts (approved by Nayab 2026-12-10).
  *
  * TODO(nayab): PRICING. No price is shown on purpose. When you set one, add a `prices` block after
  * the "pricing" section (it also adds the Offer to the Service JSON-LD) and update the page tests.
@@ -288,7 +288,7 @@ export const n8nAutomationAgency: PageContent = {
         // Confirmed by Nayab on 2026-11-17. Exact wording, split into two paragraphs (max 4 sentences each).
         question: "Who owns the accounts and the work?",
         answer:
-          "My clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service.\n\nI build everything inside those accounts: the workflows, the code and the full setup. At launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+          "Our clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service.\n\nWe build everything inside those accounts: the workflows, the code and the full setup. At launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
       },
       {
         question: "What support do I get after launch?",
@@ -299,7 +299,7 @@ export const n8nAutomationAgency: PageContent = {
         // Confirmed by Nayab on 2026-11-17. Exact wording.
         question: "Do you work in US time zones?",
         answer:
-          "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+          "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
       },
     ],
   },
