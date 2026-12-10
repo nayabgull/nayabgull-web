@@ -7,6 +7,13 @@ import { Section } from "@/components/ui/Section.tsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.tsx";
 import type { LitStepsBlock } from "@/content/pages/types.ts";
 
+/** Columns on wide screens; Tailwind needs the class names written out. */
+const WIDE_COLUMNS: Record<number, string> = {
+  3: "@5xl:grid-cols-3",
+  4: "@5xl:grid-cols-4",
+  5: "@5xl:grid-cols-5",
+};
+
 /**
  * Process steps: number, icon, title and one short text. While on screen they light up one after
  * another (refresh.css, ".seq-*"); the text never moves out of view.
@@ -23,7 +30,7 @@ export function LitStepsSection({ block }: { block: LitStepsBlock }) {
         intro={block.intro ? <RichText value={block.intro} /> : undefined}
       />
       <InView className="@container mt-12">
-        <ol className="lit-steps grid gap-4 @5xl:grid-cols-5">
+        <ol className={`lit-steps grid gap-4 ${WIDE_COLUMNS[count] ?? "@5xl:grid-cols-5"}`}>
           {block.steps.map((step, index) => {
             const Icon = ICONS[step.icon];
             return (

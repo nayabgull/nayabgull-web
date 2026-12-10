@@ -31,6 +31,7 @@ import { FixFlowSection } from "./refresh/FixFlowSection.tsx";
 import { IconCardsSection } from "./refresh/IconCards.tsx";
 import { LitStepsSection } from "./refresh/LitSteps.tsx";
 import { ProofSlot } from "./refresh/ProofSlot.tsx";
+import { WorkflowDemoSection } from "./refresh/WorkflowDemo.tsx";
 
 function BlockSection({ block }: { block: Block }) {
   switch (block.kind) {
@@ -76,6 +77,8 @@ function BlockSection({ block }: { block: Block }) {
       return <LitStepsSection block={block} />;
     case "chat-demo":
       return <ChatDemoSection block={block} />;
+    case "workflow-demo":
+      return <WorkflowDemoSection block={block} />;
     case "slot":
       return <ProofSlot slot={block} />;
   }

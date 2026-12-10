@@ -6,11 +6,16 @@ import type { PageContent } from "./types.ts";
  * /ai-automation-agency/n8n-automation-agency (service page under the AI automation hub).
  * Primary keyword: "n8n automation agency". Keywords approved by Nayab on 2026-11-17.
  * Brief: content/briefs/n8n-automation-agency.md.
+ * Refresh (approved by Nayab 2026-12-02): "we" voice, no hero eyebrow, a lead-flow animation in
+ * "What is n8n automation", icon cards, lit process steps, a case-study slot and a closing CtaCard
+ * instead of the closing form. The two FAQ answers Nayab confirmed on 2026-11-17 keep their "I"
+ * wording until she approves a "we" version.
  *
  * TODO(nayab): PRICING. No price is shown on purpose. When you set one, add a `prices` block after
  * the "pricing" section (it also adds the Offer to the Service JSON-LD) and update the page tests.
- * TODO(nayab): CASE STUDY. No n8n case study is approved yet. When a client approves one, put the
- * real result in the "proof" section. Never invent results, clients or numbers.
+ * TODO(nayab): CASE STUDY. No n8n case study is approved yet. The "case-studies" slot fills itself
+ * (category "automation") when one is published; then reword the "proof" section. Never invent
+ * results, clients or numbers.
  * TODO(nayab): confirm the timelines in "process" and in the FAQ, and what the free demo includes.
  * The ownership and time-zone FAQ answers are Nayab's confirmed wording (2026-11-17); keep them as is.
  */
@@ -18,45 +23,55 @@ export const n8nAutomationAgency: PageContent = {
   path: "/ai-automation-agency/n8n-automation-agency",
   name: "n8n automation agency",
   parent: { name: "AI automation agency", path: "/ai-automation-agency" },
-  updated: "2026-11-17",
+  updated: "2026-12-10",
+  voice: "we",
+  tones: true,
   meta: {
     title: "n8n Automation Agency for Small Business | Nayab Gull",
     description:
-      "A small n8n automation agency for US businesses. I build workflows that move leads, invoices and emails for you, with no copy and paste. Get a free demo.",
+      "A small n8n automation agency for US businesses. We build workflows that move leads, invoices and emails for you, with no copy and paste. Get a free demo.",
   },
 
   // Both forms on this page ask for a custom demo, with "AI automation" preselected.
   request: { type: "demo", service: "ai-automation" },
 
   hero: {
-    eyebrow: "n8n automation",
     headline: {
       before: "An ",
-      highlight: "n8n automation agency",
-      after: " that takes the busywork off your desk",
+      highlight: "n8n Automation Agency",
+      after: " That Connects Your Apps",
     },
-    lede: "I build n8n workflows that move leads, invoices and emails between your apps. You stop copying data by hand, and nothing slips through the cracks.",
+    lede: "We build n8n workflows that move leads, invoices and emails between your apps. You stop copying data by hand, and nothing slips through the cracks.",
     proof: ["5+ years", "400+ projects delivered", "Free custom demo"],
     primaryCta: { label: "Get a free demo", href: "#hero-quote" },
     secondaryCta: CALL_CTA,
     form: {
       heading: "Get a free demo",
-      text: "Tell me one task you repeat each week. I reply within one business day.",
+      text: "Tell us one task you repeat each week. We reply within one business day.",
     },
   },
 
   blocks: [
     {
-      kind: "prose",
+      kind: "workflow-demo",
       id: "what-it-is",
       eyebrow: "The basics",
       heading: "What is n8n automation, and why do businesses use it?",
       paragraphs: [
         "n8n is a tool that links your apps and runs tasks for you. You build a workflow, which is a set of steps that runs by itself. A new form entry comes in, and n8n does the rest.",
         "Each step is a box on a screen. One box reads the form, the next adds the lead to your CRM, and a third sends a text. You see the whole flow at a glance.",
-        "Owners pick n8n for three reasons. It can run on your own server, so your data stays with you. It handles big volumes without a big bill. And when a step needs custom logic, I can add a bit of code.",
-        "As your n8n automation agency, I plan the flow, build it, test it and watch it after launch. You get the hours back.",
+        "Owners pick n8n for three reasons. It can run on your own server, so your data stays with you. It handles big volumes without a big bill. And when a step needs custom logic, we can add a bit of code.",
+        "As your n8n automation agency, we plan the flow, build it, test it and watch it after launch. You get the hours back.",
       ],
+      diagramLabel:
+        "One new lead moves from your web form through n8n into your CRM, then an email and a text go out.",
+      nodes: [
+        { label: "Web form", caption: "A new lead sends it", icon: "globe" },
+        { label: "n8n", caption: "Reads it, picks the route", icon: "flow" },
+        { label: "CRM", caption: "Saved in GoHighLevel or yours", icon: "crm" },
+        { label: "Email and text", caption: "You and the lead both hear", icon: "mail" },
+      ],
+      caption: "One lead, four steps: form, n8n, CRM, then an email and a text.",
     },
     {
       kind: "compare",
@@ -104,12 +119,12 @@ export const n8nAutomationAgency: PageContent = {
       note: "None of these is the best tool for every job. The right pick depends on your apps, your volume and who will look after the flows.",
     },
     {
-      kind: "features",
+      kind: "icon-cards",
       id: "builds",
-      eyebrow: "What I build",
-      heading: "n8n automation services: five workflows I build often",
+      eyebrow: "What we build",
+      heading: "n8n automation services: five workflows we build often",
       intro: "Each one replaces a task someone on your team does by hand today.",
-      layout: "cards",
+      columns: 3,
       items: [
         {
           title: "Lead form to CRM to text",
@@ -144,39 +159,43 @@ export const n8nAutomationAgency: PageContent = {
       eyebrow: "Which tool?",
       heading: "When should you choose n8n, Make or Zapier?",
       paragraphs: [
-        "Pick the tool that fits the job and the person who will run it. I work with all three. Unlike an n8n agency that sells only n8n, I have no reason to push one.",
+        "Pick the tool that fits the job and the person who will run it. We work with all three. Unlike an n8n agency that sells only n8n, we have no reason to push one.",
         "Choose n8n when you run many tasks a month, need your data on your own server or want custom logic and AI steps. It costs less as you grow.",
-        "Choose Make when your flows have many branches and you want a clear visual map. I also work as a Make.com expert, so Make.com automation fits in well when your team already uses it.",
-        "Choose Zapier when the flow is short and your team wants to edit it alone. For Zapier workflow automation, I build the Zaps and show your team how to change them. Want to hire a Zapier expert or a Zapier automation agency? That work is part of what I do.",
+        "Choose Make when your flows have many branches and you want a clear visual map. We also work as Make.com experts, so Make.com automation fits in well when your team already uses it.",
+        "Choose Zapier when the flow is short and your team wants to edit it alone. For Zapier workflow automation, we build the Zaps and show your team how to change them. Want to hire a Zapier expert or a Zapier automation agency? That work is part of what we do.",
       ],
       bullets: [
-        "Already on Zapier or Make? I can fix or extend what you have.",
-        "Bills too high on Zapier? I can move busy flows to n8n.",
-        "Not sure? I map the task first, then suggest one tool.",
+        "Already on Zapier or Make? We can fix or extend what you have.",
+        "Bills too high on Zapier? We can move busy flows to n8n.",
+        "Not sure? We map the task first, then suggest one tool.",
       ],
     },
     {
-      kind: "stepper",
+      kind: "lit-steps",
       id: "process",
       eyebrow: "Process",
-      heading: "How I build your n8n workflows",
+      heading: "How we build your n8n workflows",
       intro: "Four short steps. You see the workflow run on your own data before it goes live.",
       steps: [
         {
           title: "Free demo",
-          text: "Day 1: You show me one task you repeat. I show you how a workflow would handle it, and you decide if it is worth it.",
+          text: "Day 1: You show us one task you repeat. We show you how a workflow would handle it, and you decide if it is worth it.",
+          icon: "spark",
         },
         {
           title: "Map the steps",
-          text: "Week 1: I write down each step, each app and each rule. You check the map, and I fix anything that does not match your day.",
+          text: "Week 1: We write down each step, each app and each rule. You check the map, and we fix anything that does not match your day.",
+          icon: "rules",
         },
         {
           title: "Build and test",
-          text: "Weeks 1 to 2: I build the workflow in your account. Then I run real past cases through it and fix every step that fails.",
+          text: "Weeks 1 to 2: We build the workflow in your account. Then we run real past cases through it and fix every step that fails.",
+          icon: "test",
         },
         {
           title: "Launch and watch",
-          text: "First month: The workflow goes live. I set alerts for errors and check the logs with you in the first weeks.",
+          text: "First month: The workflow goes live. We set alerts for errors and check the logs with you in the first weeks.",
+          icon: "bell",
         },
       ],
     },
@@ -188,29 +207,38 @@ export const n8nAutomationAgency: PageContent = {
       heading: "What does an n8n workflow cost?",
       paragraphs: [
         "Each project gets a written quote after the demo. A short flow with two apps costs far less than a system with ten.",
-        "The tool has its own cost too. Self-hosted n8n needs a small server. The cloud plans of n8n, Make and Zapier bill you directly. I estimate that bill from your real volume before you decide.",
+        "The tool has its own cost too. Self-hosted n8n needs a small server. The cloud plans of n8n, Make and Zapier bill you directly. We estimate that bill from your real volume before you decide.",
         [
-          "My other services have set starting prices. You can see them on the ",
+          "Our other services have set starting prices. You can see them on the ",
           { text: "website and CRM pricing page", href: "/pricing" },
           ".",
         ],
       ],
     },
     {
-      // TODO(nayab): CASE STUDY. Replace the last paragraph with a real, approved n8n result.
+      // TODO(nayab): CASE STUDY. When one is published the slot below shows it; replace the last
+      // paragraph with a short line that points to it.
       kind: "prose",
       id: "proof",
       eyebrow: "Proof",
       heading: "Why hire an n8n expert who is also a developer?",
       paragraphs: [
-        "Most workflows break at the edges, where one app hands data to the next. I am an n8n developer who also writes full-stack code, so I can fix those edges when a ready-made step falls short.",
+        "Most workflows break at the edges, where one app hands data to the next. Our agency is led by Nayab Gull, an n8n developer who also writes full-stack code, so we can fix those edges when a ready-made step falls short.",
         [
-          "Over five years, I have delivered 400+ projects for clients in the US, the UK and beyond. When you hire an n8n expert from my agency, you work with me, not a hand-off team. For bigger builds, I also take work as a ",
-          { text: "hired full stack developer", href: "/hire-full-stack-developer" },
+          "Over five years, we have delivered 400+ projects for clients in the US, the UK and beyond. When you hire an n8n expert from our agency, you talk to the people who build your system, not a hand-off team. For bigger builds, you can also ",
+          { text: "hire a full stack developer", href: "/hire-full-stack-developer" },
           ".",
         ],
-        "I have no approved n8n case study to share yet, and I will not invent one. Ask for a free demo instead, and judge the workflow on your own task.",
+        "We have no approved n8n case study to share yet, and we will not invent one. Ask for a free demo instead, and judge the workflow on your own task.",
       ],
+    },
+    {
+      kind: "slot",
+      id: "case-studies",
+      source: "case-studies",
+      category: "automation",
+      eyebrow: "Results",
+      heading: "Automation case studies",
     },
     {
       kind: "links",
@@ -249,12 +277,12 @@ export const n8nAutomationAgency: PageContent = {
       {
         question: "How long does it take to build a workflow?",
         answer:
-          "A simple workflow with two or three apps often goes live in one to two weeks. Bigger systems take longer.\n\nYour quote includes a timeline. Quick answers to my questions keep the build moving.",
+          "A simple workflow with two or three apps often goes live in one to two weeks. Bigger systems take longer.\n\nYour quote includes a timeline. Quick answers to our questions keep the build moving.",
       },
       {
         question: "Should I self-host n8n or use n8n Cloud?",
         answer:
-          "Self-host when you want your data on your own server or you run a lot of tasks. It costs less at high volume, but someone has to keep the server updated.\n\nPick n8n Cloud when you want zero upkeep. I can set up either one and explain the trade-off for your case.",
+          "Self-host when you want your data on your own server or you run a lot of tasks. It costs less at high volume, but someone has to keep the server updated.\n\nPick n8n Cloud when you want zero upkeep. We can set up either one and explain the trade-off for your case.",
       },
       {
         // Confirmed by Nayab on 2026-11-17. Exact wording, split into two paragraphs (max 4 sentences each).
@@ -265,7 +293,7 @@ export const n8nAutomationAgency: PageContent = {
       {
         question: "What support do I get after launch?",
         answer:
-          "I watch the workflows closely in the first month and fix anything that fails. Error alerts tell me right away when an app changes.\n\nAfter that, you can message me for fixes or new flows. If you prefer, I offer ongoing care as well.",
+          "We watch the workflows closely in the first month and fix anything that fails. Error alerts tell us right away when an app changes.\n\nAfter that, you can message us for fixes or new flows. If you prefer, we offer ongoing care as well.",
       },
       {
         // Confirmed by Nayab on 2026-11-17. Exact wording.
@@ -276,14 +304,11 @@ export const n8nAutomationAgency: PageContent = {
     ],
   },
 
-  closing: {
+  ctaCard: {
     heading: "Want to see n8n handle one of your tasks?",
-    text: "Send the short form and name one task you repeat each week. I will reply with a demo plan built around it.",
-    form: {
-      heading: "Request your custom demo",
-      text: "No pressure and no obligation.",
-    },
-    band: true,
+    text: "Name one task you repeat each week, and we'll build a free demo around it.",
+    button: { label: "Get a free demo", href: "#hero-quote" },
+    link: { label: "Or contact us", href: "/contact" },
   },
 
   service: {

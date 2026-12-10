@@ -354,6 +354,23 @@ export interface SlotBlock {
   id: string;
   source: "reviews" | "case-studies";
   category: string;
+  /** Section header of the case study grid. Defaults to "Proof" and "Case studies". */
+  eyebrow?: string;
+  heading?: string;
+}
+
+/**
+ * Short text beside a picture of one lead moving through a workflow: each step lights up in turn
+ * and a line fills from one step to the next. The picture is decorative; `diagramLabel` names it.
+ */
+export interface WorkflowDemoBlock extends BlockBase {
+  kind: "workflow-demo";
+  paragraphs: readonly Rich[];
+  diagramLabel: string;
+  /** The steps the lead passes, in order. The label may name one of our tools. */
+  nodes: readonly { label: string; caption: string; icon: IconName }[];
+  /** Visible line under the picture. */
+  caption: string;
 }
 
 /** Numbered steps with icons that light up in turn (a row on wide screens, a column on phones). */
@@ -389,6 +406,7 @@ export type Block =
   | FixFlowBlock
   | BuildsBlock
   | SlotBlock
+  | WorkflowDemoBlock
   | ProseBlock
   | CardsBlock
   | StepsBlock
