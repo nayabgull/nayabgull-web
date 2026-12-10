@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { ALL_ROUTES } from "../routes.ts";
 
 import { findLayoutProblems } from "./layout-checks.ts";
-import { viewportMatrix } from "./viewports.ts";
+import { hasVisualSnapshot, viewportMatrix } from "./viewports.ts";
 
 const slug = (route: string): string =>
   route === "/" ? "home" : route.slice(1).replace(/\//g, "_");
@@ -14,7 +14,9 @@ for (const route of ALL_ROUTES) {
       test.describe(`${route} @ ${viewport.label} (${colorScheme})`, () => {
         test.use({ viewport: { width: viewport.width, height: viewport.height }, colorScheme });
 
-        test("has no layout problems and matches the approved snapshot", async ({ page }) => {
+        test("has no layout problems and matches the approved snapshot", async ({
+          page,
+        }, testInfo) => {
           await page.goto(route, { waitUntil: "networkidle" });
           await page.evaluate(() => document.fonts.ready);
 
@@ -23,6 +25,9 @@ for (const route of ALL_ROUTES) {
           expect.soft(problems.overlapping, "overlapping interactive elements").toEqual([]);
           expect.soft(problems.clipped, "clipped text").toEqual([]);
           expect.soft(problems.smallTargets, "tap targets under 44 × 44 px").toEqual([]);
+
+          // Visual diff: Chromium, portrait, 375 / 768 / 1440 px only (frontend.md §1).
+          if (!hasVisualSnapshot(viewport, testInfo.project.name)) return;
 
           await expect(page).toHaveScreenshot(
             `${slug(route)}-${viewport.label}-${colorScheme}.png`,
