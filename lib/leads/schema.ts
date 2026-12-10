@@ -4,6 +4,8 @@ import type { LeadErrors, LeadField, LeadValues } from "./fields.ts";
 import {
   HONEYPOT_FIELD,
   LEAD_FIELDS,
+  MESSAGE_MAX,
+  MESSAGE_MIN,
   SOURCE_FIELD,
   TURNSTILE_FIELD,
   TYPE_FIELD,
@@ -12,13 +14,38 @@ import { BUSINESS_TYPES, LEAD_TYPES, SERVICES, values } from "./options.ts";
 
 const trimmed = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`);
 
+/** A checked HTML checkbox posts "on"; an unchecked one posts nothing. */
+const CHECKED = "on";
+
+/**
+ * Browsers post textarea line breaks as CRLF but count them as one character for `maxlength` and
+ * the live counter. Normalizing first keeps the server limit equal to what the visitor saw.
+ */
+const message = z
+  .string()
+  .transform((value) => value.replace(/\r\n?/g, "\n").trim())
+  .pipe(
+    z
+      .string()
+      .min(MESSAGE_MIN, `Please write at least ${MESSAGE_MIN} characters about your project.`)
+      .max(
+        MESSAGE_MAX,
+        `Please keep your message to ${MESSAGE_MAX.toLocaleString("en-US")} characters or fewer.`,
+      ),
+  );
+
 export const leadSchema = z.object({
   name: trimmed(80).min(2, "Please enter your name."),
   email: trimmed(120).pipe(z.email("Please enter a valid email address.")),
   phone: trimmed(30).regex(/^$|^[+()\d][\d\s().-]{6,}$/, "Please enter a valid phone number."),
   businessType: z.enum(values(BUSINESS_TYPES), "Please pick your business type."),
   service: z.enum(values(SERVICES), "Please pick what you need."),
-  message: trimmed(1000),
+  message,
+  consent: z
+    .literal(CHECKED, "Please agree to be contacted so I can reply to your request.")
+    .transform(() => true as const),
+  // Optional: texts are never a condition of the request.
+  smsConsent: z.string().transform((value) => value === CHECKED),
   // Hidden field. Anything unexpected falls back to a plain quote request.
   type: z.enum(values(LEAD_TYPES)).catch("quote"),
   source: z

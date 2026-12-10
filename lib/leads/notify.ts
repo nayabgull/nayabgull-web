@@ -13,6 +13,8 @@ export interface LeadSummary {
   service: string;
   type: string;
   message: string;
+  /** "Yes" only when the visitor checked the optional text-message box. Never text a "No" lead. */
+  smsConsent: "Yes" | "No";
   source: string;
 }
 
@@ -25,6 +27,7 @@ export function describeLead(lead: LeadInput): LeadSummary {
     service: labelFor(SERVICES, lead.service),
     type: labelFor(LEAD_TYPES, lead.type),
     message: lead.message,
+    smsConsent: lead.smsConsent ? "Yes" : "No",
     source: lead.source,
   };
 }

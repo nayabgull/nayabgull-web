@@ -16,7 +16,7 @@ export function Hero({ hero }: Pick<HomeContent, "hero">) {
       data-cta-zone
       className="hero-bg pt-6 pb-16 sm:pt-10 lg:pt-12 lg:pb-20"
     >
-      <Container className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12">
+      <Container className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:gap-12">
         <div>
           <span className="badge-live inline-flex items-center gap-2 rounded-pill px-3 py-1 text-small font-semibold">
             <span className="dot-live size-2 rounded-full" aria-hidden="true" />

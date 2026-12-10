@@ -81,7 +81,7 @@ export function fieldForRule(rule: string): string {
   return "content";
 }
 
-/** Post-only rules (lib/cms/post-rules.ts) and the field each one belongs to. */
+/** Post and case study rules (post-rules.ts, case-study-rules.ts) and the field each one belongs to. */
 const POST_RULE_FIELDS: Readonly<Record<string, string>> = {
   "direct-answer": "directAnswer",
   excerpt: "excerpt",
@@ -92,6 +92,20 @@ const POST_RULE_FIELDS: Readonly<Record<string, string>> = {
   "slug-reserved": "slug",
   "secondary-registered": "seo.secondaryKeywords",
   "secondary-coverage": "seo.secondaryKeywords",
+  // Case study rules (lib/cms/case-study-rules.ts).
+  "result-approved": "resultApproved",
+  "client-approved": "client",
+  "quote-approved": "quote",
+  industry: "industry",
+  "date-published": "datePublished",
+  problem: "problem",
+  solution: "solution",
+  stack: "stack",
+  result: "result",
+  results: "results",
+  "cover-image": "coverImage",
+  "gallery-alt": "gallery",
+  "related-pages": "relatedPages",
 };
 
 const normalize = (value: string | undefined): string => (value ?? "").trim().toLowerCase();
@@ -143,6 +157,7 @@ function snapshotFor(candidate: PublishCandidate, path: string): PageSnapshot {
     links: copy.links,
     images: [],
     paragraphs,
+    copyParagraphs: paragraphs,
     bodyText,
     copyText: bodyText,
   };

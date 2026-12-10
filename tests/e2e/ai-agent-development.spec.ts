@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { CONSENT_LABEL } from "../../lib/leads/consent.ts";
+
 const PATH = "/ai-automation-agency/ai-agent-development";
 const STRATEGY_CALL_URL = "https://cal.com/nayab-gull/strategy-call";
 
@@ -44,10 +46,12 @@ test.describe("AI agent development page", () => {
     // Only an invalid submission, so nothing is saved (safe for the production smoke test).
     await page.goto(PATH);
     const form = page.getByRole("form", { name: "Get a free demo" });
-    await form.getByLabel("Name").fill("Playwright Test");
-    await form.getByLabel("Email").fill("test@example.com");
-    await form.getByLabel("Phone").fill("abc");
+    await form.getByLabel("Name", { exact: true }).fill("Playwright Test");
+    await form.getByLabel("Email", { exact: true }).fill("test@example.com");
+    await form.getByLabel("Phone (optional)", { exact: true }).fill("abc");
     await form.getByLabel("Business type").selectOption({ label: "Roofing" });
+    await form.getByLabel("Your message").fill("Playwright test message.");
+    await form.getByLabel(CONSENT_LABEL).check();
     await form.getByRole("button", { name: "Get my free demo" }).click();
     await expect(form.getByRole("alert")).toContainText("Please fix the marked fields");
     await expect(form.getByText("Please enter a valid phone number.")).toBeVisible();

@@ -14,6 +14,10 @@ vi.mock("@/lib/blog/data.ts", () => ({
   getPublishedSummaries: () => Promise.resolve(posts),
   hasPublishedPosts: () => Promise.resolve(posts.length > 0),
 }));
+vi.mock("@/lib/case-studies/data.ts", () => ({
+  getPublishedCaseStudies: () => Promise.resolve([]),
+  hasPublishedCaseStudies: () => Promise.resolve(false),
+}));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
