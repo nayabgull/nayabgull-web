@@ -229,7 +229,6 @@ export const n8nAutomationAgency: PageContent = {
           { text: "hire a full stack developer", href: "/hire-full-stack-developer" },
           ".",
         ],
-        "We have no approved n8n case study to share yet, and we will not invent one. Ask for a free demo instead, and judge the workflow on your own task.",
       ],
     },
     {

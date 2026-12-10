@@ -262,7 +262,7 @@ export const aiChatbotDevelopment: PageContent = {
       ],
     },
     {
-      // TODO(nayab): CASE STUDY. Replace the "Case study" card with a real, approved chatbot result.
+      // TODO(nayab): CASE STUDY. The slot below shows the first approved chatbot case study.
       kind: "features",
       id: "proof",
       eyebrow: "Proof",
@@ -271,17 +271,19 @@ export const aiChatbotDevelopment: PageContent = {
       paragraphs: [
         "A chatbot is only as good as the tools around it. Our agency is led by Nayab Gull, a full-stack developer, so we also build the website, forms and CRM the bot plugs into. Over five years, we have delivered 400+ projects for clients in the US, the UK and beyond.",
       ],
-      example: {
-        label: "Case study",
-        paragraphs: [
-          "We have no approved chatbot case study to share yet, and we will not make one up. Ask for a free demo instead, and test the bot with your own customer questions.",
-        ],
-      },
       outro: [
         "Want to know who builds your bot? Read ",
         { text: "about us and how we work", href: "/about" },
         ".",
       ],
+    },
+    {
+      kind: "slot",
+      id: "case-studies",
+      source: "case-studies",
+      category: "chatbots",
+      eyebrow: "Results",
+      heading: "Chatbot case studies",
     },
     // Real reviews appear here once the Reviews collection ships; it renders nothing until then.
     { kind: "slot", id: "reviews", source: "reviews", category: "chatbots" },

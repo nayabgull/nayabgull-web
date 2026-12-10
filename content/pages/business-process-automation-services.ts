@@ -338,7 +338,7 @@ export const businessProcessAutomationServices: PageContent = {
         "Tool fees, such as your n8n, Zapier or CRM plan, go to those companies. You get a written quote before work starts.",
     },
     {
-      // TODO(nayab): CASE STUDY. Replace the "Case study" card with a real, approved result.
+      // TODO(nayab): CASE STUDY. The slot below shows the first approved process automation case study.
       kind: "features",
       id: "proof",
       eyebrow: "Proof",
@@ -348,12 +348,6 @@ export const businessProcessAutomationServices: PageContent = {
         "Many business process automation companies pass your project to a junior team. With us, the people on your call build your workflows.",
         "Our agency is led by Nayab Gull, a full-stack developer, so we can write custom code when a connector falls short. Over five years, we have delivered 400+ projects for clients in the US, the UK and beyond.",
       ],
-      example: {
-        label: "Case study",
-        paragraphs: [
-          "We have no approved process automation case study to show yet, and we will not invent one. Ask for a free demo instead, and judge the workflow on one of your own tasks.",
-        ],
-      },
       outro: [
         "You can read ",
         { text: "more about us and how we work", href: "/about" },

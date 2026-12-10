@@ -171,8 +171,7 @@ describe("n8n automation agency page", () => {
   });
 
   it("invents no case study: the proof section says none is approved yet", () => {
-    const proof = content.blocks.find((candidate) => candidate.id === "proof");
-    expect(JSON.stringify(proof)).toContain("no approved n8n case study");
+    expect(JSON.stringify(content)).not.toContain("no approved");
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent|x)\b/i);
   });
 

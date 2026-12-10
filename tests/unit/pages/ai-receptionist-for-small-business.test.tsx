@@ -163,8 +163,7 @@ describe("AI receptionist for small business page", () => {
   });
 
   it("invents no case study or statistic", () => {
-    const proof = content.blocks.find((candidate) => candidate.id === "proof");
-    expect(JSON.stringify(proof)).toContain("no approved AI receptionist case study");
+    expect(JSON.stringify(content)).not.toContain("no approved");
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent)/i);
   });
 

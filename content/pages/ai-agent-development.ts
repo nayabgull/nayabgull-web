@@ -487,14 +487,6 @@ export const aiAgentDevelopment: PageContent = {
         "Most agents fail at the edges, where the AI meets your website, your CRM and your phone. Our agency is led by Nayab Gull, a full-stack developer, so we build those edges too. Over five years, we have delivered 400+ projects for clients in the US, the UK and beyond.",
         "You do not need a large AI agent development company for one focused agent. You need builders who know your tools and answer your messages. Think of us as a small AI agent agency without the layers.",
       ],
-      // The case-study slot below stays empty until a real, approved AI agent result exists. Until
-      // then the section ends with the free-demo line only.
-      example: {
-        label: "Free demo",
-        paragraphs: [
-          "We have no approved AI agent case study to show yet, and we will not invent one. Ask for a free demo, and judge the agent on your own use case.",
-        ],
-      },
       outro: [
         "Our AI agent services cover the plan, the build, the tests and the care after launch. You can read ",
         { text: "more about us and how we work", href: "/about" },

@@ -345,7 +345,8 @@ export const aiReceptionistForSmallBusiness: PageContent = {
         "Tool fees, such as Vapi minutes and your phone number, go straight to those providers on your own accounts.",
     },
     {
-      // TODO(nayab): CASE STUDY. Replace the "Case study" card with a real, approved result.
+      // TODO(nayab): CASE STUDY. No case-study slot here: with it the page would pass 8 internal links in
+      // preview builds (SAMPLE card). Add one when a real case study exists.
       kind: "features",
       id: "proof",
       eyebrow: "Proof",
@@ -354,12 +355,6 @@ export const aiReceptionistForSmallBusiness: PageContent = {
       paragraphs: [
         "A voice agent is only as good as what it connects to. Our agency is led by Nayab Gull, a full-stack developer, so we build those parts too.",
       ],
-      example: {
-        label: "Case study",
-        paragraphs: [
-          "We have no approved AI receptionist case study to share yet, and we will not make one up. Ask for a demo, and judge it on your own calls.",
-        ],
-      },
       outro: [
         "This page is one part of our ",
         { text: "AI automation services", href: "/ai-automation-agency" },

@@ -188,7 +188,8 @@ describe("AI chatbot development page", () => {
   });
 
   it("invents no case study and no results", () => {
-    expect(JSON.stringify(block("proof"))).toContain("no approved chatbot case study");
+    expect(JSON.stringify(content)).not.toContain("no approved");
+    expect(block("case-studies")).toMatchObject({ source: "case-studies", category: "chatbots" });
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent|x)\b/i);
   });
 

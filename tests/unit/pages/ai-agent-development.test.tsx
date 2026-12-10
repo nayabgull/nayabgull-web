@@ -147,9 +147,8 @@ describe("AI agent development page", () => {
     expect(JSON.stringify(graph)).not.toMatch(/"(price|minPrice|Offer)"/);
   });
 
-  it("invents no case study: the proof section says none is approved yet", () => {
-    const proof = content.blocks.find((candidate) => candidate.id === "proof");
-    expect(JSON.stringify(proof)).toContain("no approved AI agent case study");
+  it("invents no case study and says nothing about having none", () => {
+    expect(JSON.stringify(content)).not.toContain("no approved");
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent|x)\b/i);
   });
 

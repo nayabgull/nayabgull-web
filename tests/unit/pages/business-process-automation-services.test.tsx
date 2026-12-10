@@ -182,8 +182,7 @@ describe("Business process automation services page", () => {
   });
 
   it("invents no proof and no time savings: no case study, no percentages, no timelines", () => {
-    const proof = content.blocks.find((candidate) => candidate.id === "proof");
-    expect(JSON.stringify(proof)).toContain("no approved process automation case study");
+    expect(JSON.stringify(content)).not.toContain("no approved");
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent|x)\b/i);
     expect(JSON.stringify(content)).not.toMatch(/\b\d+\s?(hours?|days?|weeks?)\b/i);
   });
