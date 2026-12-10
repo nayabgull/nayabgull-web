@@ -25,6 +25,7 @@ import { LeadFlow } from "./LeadFlow.tsx";
 import { PageHero } from "./PageHero.tsx";
 import { Process } from "./Process.tsx";
 import { QuoteSection } from "./QuoteSection.tsx";
+import { BeforeAfterDemoSection } from "./refresh/BeforeAfterDemo.tsx";
 import { BuildsSection } from "./refresh/BuildsSection.tsx";
 import { ChatDemoSection } from "./refresh/ChatDemo.tsx";
 import { DemoLineSection } from "./refresh/DemoLine.tsx";
@@ -79,6 +80,8 @@ function BlockSection({ block }: { block: Block }) {
       return <LitStepsSection block={block} />;
     case "chat-demo":
       return <ChatDemoSection block={block} />;
+    case "before-after-demo":
+      return <BeforeAfterDemoSection block={block} />;
     case "process-track":
       return <ProcessTrackSection block={block} />;
     case "demo-line":

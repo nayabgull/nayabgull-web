@@ -304,6 +304,8 @@ export interface IconCard {
   title: string;
   text: Rich;
   icon: IconName;
+  /** One of our tools: its small drawn icon replaces `icon` (components/ui/tool-icons.tsx). */
+  tool?: ToolName;
   /** The whole card becomes a link to this page; the label is the visible, descriptive anchor. */
   link?: Link;
 }
@@ -344,6 +346,18 @@ export interface BuildsBlock extends BlockBase {
   };
   stepsHeading: string;
   steps: readonly { title: string; when: string; text: string }[];
+}
+
+/**
+ * One task, two ways: a lane of manual steps where the lead waits at every handoff, and a lane of
+ * automated steps that run in a flash. Both lanes loop together (refresh.css, ".ba-*"). The picture
+ * is decorative; the caption and the text around it say the same thing.
+ */
+export interface BeforeAfterDemoBlock extends BlockBase {
+  kind: "before-after-demo";
+  manual: { label: string; steps: readonly { label: string; icon: IconName }[]; end: string };
+  automated: { label: string; steps: readonly { label: string; icon: IconName }[]; end: string };
+  caption: string;
 }
 
 /**
@@ -436,6 +450,7 @@ export type Block =
   | BuildsBlock
   | SlotBlock
   | ProcessTrackBlock
+  | BeforeAfterDemoBlock
   | DemoLineBlock
   | WorkflowDemoBlock
   | ProseBlock

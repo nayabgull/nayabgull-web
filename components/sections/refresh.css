@@ -485,6 +485,60 @@
 }
 
 /*
+ * Before and after: two lanes of steps. The manual lane lights its steps slowly, the automated one
+ * flashes through in a moment; both loop on the same 9 s clock (see the motion block below).
+ */
+.ba-label {
+  margin-bottom: 0.75rem;
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ba-auto .ba-label {
+  color: var(--color-accent);
+}
+
+.ba-steps {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ba-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.ba-auto .ba-step {
+  color: var(--color-text);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.ba-end {
+  color: var(--color-text);
+  background: var(--color-lime-soft);
+  border-color: color-mix(in srgb, var(--color-lime) 35%, transparent);
+}
+
+@container (min-width: 40rem) {
+  .ba-steps {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+}
+
+/*
  * Motion. Each ".seq-item" gets a glow in its turn: --seq-i is its place, --seq-sub a small offset
  * inside a row, --seq-n the number of turns in one loop. Text is never hidden, so a frozen frame is
  * still readable. Nothing moves under prefers-reduced-motion or before the section is on screen.
@@ -522,6 +576,14 @@
 
   [data-inview="true"] .hub-center {
     animation: hub-beat 1.1s ease-out infinite;
+  }
+
+  [data-inview="true"] .ba-manual .ba-step {
+    animation: ba-slow 9s ease-in-out calc(var(--ba-i, 0) * 1.6s) infinite;
+  }
+
+  [data-inview="true"] .ba-auto .ba-step {
+    animation: ba-fast 9s ease-out calc(var(--ba-i, 0) * 0.3s) infinite;
   }
 
   [data-inview="true"] .wf-fill,
@@ -650,5 +712,41 @@
   }
   31% {
     transform: scaleX(0);
+  }
+}
+
+/* Manual: each step takes its time, then the lane waits for the next loop. */
+@keyframes ba-slow {
+  0%,
+  100% {
+    transform: none;
+    border-color: var(--color-border);
+  }
+  3%,
+  14% {
+    transform: translateY(-3px);
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
+  18% {
+    transform: none;
+  }
+}
+
+/* Automated: the whole run lights up in a moment. */
+@keyframes ba-fast {
+  0%,
+  100% {
+    transform: none;
+  }
+  1%,
+  4% {
+    transform: translateY(-3px);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 18px -6px var(--color-cta-glow);
+  }
+  7% {
+    transform: none;
+    box-shadow: none;
   }
 }

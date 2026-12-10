@@ -6,7 +6,7 @@ import type { PageContent } from "./types.ts";
  * /ai-automation-agency/business-process-automation-services (service page under the AI hub).
  * Primary keyword: "business process automation services" (100–1K, KD 3). Keywords approved by
  * Nayab on 2026-11-19. Brief: content/briefs/business-process-automation-services.md.
- * One topic only: which daily tasks I automate and how that saves time. "ai workflow automation"
+ * One topic only: which daily tasks we automate and how that saves time. "ai workflow automation"
  * belongs to the AI hub and is never used here.
  *
  * TODO(nayab): TIMELINE. The process steps carry no durations yet. Add them to the steps (and the
@@ -14,28 +14,34 @@ import type { PageContent } from "./types.ts";
  * TODO(nayab): PRICING. No price is shown on purpose. When you set a starting price, add a
  * `prices` block (it also adds the Offer to the Service JSON-LD) and the amount to APPROVED_PRICES
  * in tests/unit/pages/pages.test.tsx.
- * TODO(nayab): CASE STUDY. No process automation case study is approved yet (see "proof").
+ * TODO(nayab): CASE STUDY. No process automation case study is approved yet (see "proof"). The
+ * "case-studies" slot fills itself (category "automation") when one is published.
+ * Refresh (approved by Nayab 2026-12-02 and 2026-12-10): "we" voice, no hero eyebrow, a new
+ * one-line hero, a before/after animation (manual copy and paste vs automated), tool cards with
+ * drawn tool icons, lit process steps, a case-study slot and a closing CtaCard instead of the
+ * closing form.
  */
 export const businessProcessAutomationServices: PageContent = {
   path: "/ai-automation-agency/business-process-automation-services",
   name: "Business process automation",
   parent: { name: "AI automation agency", path: "/ai-automation-agency" },
-  updated: "2026-11-19",
+  updated: "2026-12-10",
+  voice: "we",
+  tones: true,
   meta: {
     title: "Business Process Automation Services | Nayab Gull",
     description:
-      "Business process automation services for US small businesses. I automate lead replies, invoices, onboarding, reviews and reports. Get a free demo.",
+      "Business process automation services for US small businesses. We automate lead replies, invoices, onboarding, reviews and reports. Get a free demo.",
   },
 
   // Both forms on this page ask for a custom demo, with "AI automation" preselected.
   request: { type: "demo", service: "ai-automation" },
 
   hero: {
-    eyebrow: "Process automation",
     headline: { before: "", highlight: "Business Process Automation Services", after: "" },
-    lede: "My business process automation services take the daily busywork off your plate. I set up workflows that copy data, send texts, log invoices and build reports, so your staff stops repeating the same clicks.",
+    lede: "Our business process automation services take the daily busywork off your plate, so your staff stops repeating the same clicks.",
     body: [
-      "You tell me which tasks eat your week. Then I map them, build the workflow and test it. After launch, it runs day and night.",
+      "You tell us which tasks eat your week. Then we map them, build the workflow and test it. After launch, it runs day and night.",
     ],
     callout: "Which task would you hand off first?",
     proof: [],
@@ -43,7 +49,7 @@ export const businessProcessAutomationServices: PageContent = {
     secondaryCta: CALL_CTA,
     form: {
       heading: "Get a free demo",
-      text: "Name one task you do by hand every day. I reply within one business day.",
+      text: "Name one task you do by hand every day. We reply within one business day.",
     },
   },
 
@@ -72,7 +78,7 @@ export const businessProcessAutomationServices: PageContent = {
           icon: "flow",
         },
         {
-          text: "Most workflows need no AI. I add an AI model only where a step must read or sort text.",
+          text: "Most workflows need no AI. We add an AI model only where a step must read or sort text.",
           icon: "chip",
         },
         {
@@ -86,7 +92,7 @@ export const businessProcessAutomationServices: PageContent = {
       kind: "use-cases",
       id: "workflows",
       eyebrow: "Workflows",
-      heading: "6 Workflow Automation Solutions I Build Most",
+      heading: "6 Workflow Automation Solutions We Build Most",
       intro: "Each of these replaces a task someone does by hand today.",
       labels: { problem: "The task by hand", agent: "What the workflow does", result: "Result" },
       items: [
@@ -146,9 +152,36 @@ export const businessProcessAutomationServices: PageContent = {
       ],
     },
     {
+      kind: "before-after-demo",
+      id: "before-after-demo",
+      eyebrow: "Before and after",
+      heading: "One new lead, by hand and automated",
+      intro: "Watch the same task run both ways.",
+      manual: {
+        label: "By hand",
+        steps: [
+          { label: "A lead fills the form", icon: "mail" },
+          { label: "Someone copies the details", icon: "sheet" },
+          { label: "Pastes them into the CRM", icon: "crm" },
+          { label: "Texts the lead later", icon: "phone" },
+        ],
+        end: "Done when someone has time",
+      },
+      automated: {
+        label: "Automated",
+        steps: [
+          { label: "The form starts the workflow", icon: "flow" },
+          { label: "CRM updated, text sent", icon: "crm" },
+          { label: "Sales rep alerted", icon: "bell" },
+        ],
+        end: "Done in seconds",
+      },
+      caption: "The same new lead: by hand on top, automated below.",
+    },
+    {
       kind: "compare",
       id: "before-after",
-      eyebrow: "Before and after",
+      eyebrow: "In detail",
       heading: "Manual vs automated: what changes day to day?",
       rowLabel: "Task",
       columns: ["Done by hand", "Automated"],
@@ -197,52 +230,56 @@ export const businessProcessAutomationServices: PageContent = {
         },
       ],
       note: [
-        "For the bigger picture, see my ",
+        "For the bigger picture, see our ",
         { text: "AI automation agency services", href: "/ai-automation-agency" },
         ".",
       ],
     },
     {
-      kind: "features",
+      kind: "icon-cards",
       id: "tools",
       eyebrow: "Tools",
-      heading: "Which tools do I use, and when?",
+      heading: "Which tools do we use, and when?",
       intro:
         "Good workflow automation services start with the right tool for the job and your budget.",
-      layout: "cards",
+      columns: 3,
       items: [
         {
           title: "n8n",
           text: "Best for long workflows with many steps. It can run on your own server, so your data stays with you.",
           icon: "flow",
+          tool: "n8n",
         },
         {
           title: "Make",
           text: "Good for workflows with many branches. Its visual builder is easy for your staff to follow.",
           icon: "spark",
+          tool: "Make",
         },
         {
           title: "Zapier",
           text: "Best for short, simple workflows. It connects the most apps, and your staff can edit it.",
           icon: "plug",
+          tool: "Zapier",
         },
         {
           title: "GoHighLevel",
           text: [
-            "Best when the work lives in your CRM: leads, texts, pipelines and calendars. See my ",
+            "Best when the work lives in your CRM: leads, texts, pipelines and calendars. See our ",
             { text: "GoHighLevel agency services", href: "/gohighlevel-agency" },
             ".",
           ],
           icon: "crm",
+          tool: "GoHighLevel",
         },
         {
           title: "APIs and custom code",
-          text: "For apps with no ready connector. I write the code and link apps through their APIs and webhooks.",
+          text: "For apps with no ready connector. We write the code and link apps through their APIs and webhooks.",
           icon: "code",
         },
       ],
       outro: [
-        "Some steps need judgment, not just rules. For those, I build an ",
+        "Some steps need judgment, not just rules. For those, we build an ",
         {
           text: "AI agent that can read, decide and act",
           href: "/ai-automation-agency/ai-agent-development",
@@ -252,27 +289,31 @@ export const businessProcessAutomationServices: PageContent = {
     },
     {
       // TODO(nayab): TIMELINE. Add how long each step takes once you confirm it.
-      kind: "stepper",
+      kind: "lit-steps",
       id: "process",
       eyebrow: "Process",
-      heading: "How I automate a task in 4 steps",
+      heading: "How we automate a task in 4 steps",
       intro: "Four steps take a task from your to-do list to a workflow that runs on its own.",
       steps: [
         {
           title: "Map the task",
-          text: "On a call, you walk me through the task as it works today. I write down each step, app and person involved.",
+          text: "On a call, you walk us through the task as it works today. We write down each step, app and person involved.",
+          icon: "target",
         },
         {
           title: "Plan the workflow",
-          text: "Next, I pick the tools and draw the new workflow. You see each step and approve the plan before I build.",
+          text: "Next, we pick the tools and draw the new workflow. You see each step and approve the plan before we build.",
+          icon: "rules",
         },
         {
           title: "Build and test",
-          text: "I build the workflow inside your accounts. Then I test it with real examples, odd cases and errors.",
+          text: "We build the workflow inside your accounts. Then we test it with real examples, odd cases and errors.",
+          icon: "test",
         },
         {
           title: "Launch and support",
-          text: "At launch, I turn it on, watch the first runs and fix any issues. You get short notes on how it works, and I stay on for support.",
+          text: "At launch, we turn it on, watch the first runs and fix any issues. You get short notes on how it works, and we stay on for support.",
+          icon: "gauge",
         },
       ],
     },
@@ -301,23 +342,31 @@ export const businessProcessAutomationServices: PageContent = {
       kind: "features",
       id: "proof",
       eyebrow: "Proof",
-      heading: "Why hire me over larger business process automation companies?",
+      heading: "Why hire us over larger business process automation companies?",
       layout: "cards",
       paragraphs: [
-        "Many business process automation companies pass your project to a junior team. With me, the person on your call builds your workflows.",
-        "As a full-stack developer, I can write custom code when a connector falls short. Over five years, I have delivered 400+ projects for clients in the US, the UK and beyond.",
+        "Many business process automation companies pass your project to a junior team. With us, the people on your call build your workflows.",
+        "Our agency is led by Nayab Gull, a full-stack developer, so we can write custom code when a connector falls short. Over five years, we have delivered 400+ projects for clients in the US, the UK and beyond.",
       ],
       example: {
         label: "Case study",
         paragraphs: [
-          "I have no approved process automation case study to show yet, and I will not invent one. Ask for a free demo instead, and judge the workflow on one of your own tasks.",
+          "We have no approved process automation case study to show yet, and we will not invent one. Ask for a free demo instead, and judge the workflow on one of your own tasks.",
         ],
       },
       outro: [
         "You can read ",
-        { text: "more about me and how I work", href: "/about" },
+        { text: "more about us and how we work", href: "/about" },
         " before you book.",
       ],
+    },
+    {
+      kind: "slot",
+      id: "case-studies",
+      source: "case-studies",
+      category: "automation",
+      eyebrow: "Results",
+      heading: "Automation case studies",
     },
   ],
 
@@ -328,7 +377,7 @@ export const businessProcessAutomationServices: PageContent = {
       {
         question: "How much do business process automation services cost?",
         answer:
-          "It depends on the steps, apps and AI parts your workflow needs. After a short call about your task, I send a written quote.",
+          "It depends on the steps, apps and AI parts your workflow needs. After a short call about your task, we send a written quote.",
       },
       {
         question: "How long does it take to automate a process?",
@@ -343,34 +392,31 @@ export const businessProcessAutomationServices: PageContent = {
       {
         question: "Do I need to change the tools I use now?",
         answer:
-          "Usually not. I build around the apps you already pay for. If an app has no API, you hear it from me before I quote.",
+          "Usually not. We build around the apps you already pay for. If an app has no API, you hear it from us before we quote.",
       },
       {
         question: "What happens if a workflow breaks?",
         answer:
-          "Every workflow I build sends an alert when a step fails and keeps the failed task. During support, I find the cause and fix it.",
+          "Every workflow we build sends an alert when a step fails and keeps the failed task. During support, we find the cause and fix it.",
       },
       {
         question: "Who owns the accounts and the work?",
         answer:
-          "My clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service. I build everything inside those accounts: the workflows, the code and the full setup.\n\nAt launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+          "Our clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service. We build everything inside those accounts: the workflows, the code and the full setup.\n\nAt launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
       },
       {
         question: "Do you work in US time zones?",
         answer:
-          "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+          "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
       },
     ],
   },
 
-  closing: {
+  ctaCard: {
     heading: "Ready to automate your first task?",
-    text: "Pick one task that eats your week. Tell me how it works today, and I will show you how a workflow can run it.",
-    form: {
-      heading: "Request your free demo",
-      text: "No pressure and no obligation.",
-    },
-    band: true,
+    text: "Pick one task that eats your week, and we'll show you a free demo of how a workflow can run it.",
+    button: { label: "Get a free demo", href: "#hero-quote" },
+    link: { label: "Or contact us", href: "/contact" },
   },
 
   service: {

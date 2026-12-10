@@ -7,6 +7,7 @@ import { InView } from "@/components/ui/InView.tsx";
 import { RichText } from "@/components/ui/RichText.tsx";
 import { Section } from "@/components/ui/Section.tsx";
 import { SectionHeader } from "@/components/ui/SectionHeader.tsx";
+import { ToolIcon } from "@/components/ui/tool-icons.tsx";
 import type { IconCard, IconCardsBlock } from "@/content/pages/types.ts";
 
 const COLUMNS = {
@@ -35,7 +36,7 @@ export function IconCardItem({
       style={turn ? ({ "--seq-i": turn.index, "--seq-n": turn.count } as CSSProperties) : undefined}
     >
       <span aria-hidden="true" className="icon-tile">
-        <Icon className="size-6" />
+        {card.tool ? <ToolIcon tool={card.tool} className="size-6" /> : <Icon className="size-6" />}
       </span>
       <h3 className="text-h3 leading-snug font-semibold">{card.title}</h3>
       <p className="text-text-muted">
