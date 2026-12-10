@@ -229,7 +229,7 @@ export const aiReceptionistForSmallBusiness: PageContent = {
         },
         {
           title: "Roofing and HVAC",
-          text: "The AC fails at 11 PM, and the owner calls three companies. The first to answer wins. Your AI gets the address and texts your on-call tech.",
+          text: "At 11 PM the AC fails, and the owner calls three companies. The first to answer wins. Your AI gets the address and texts your on-call tech.",
           icon: "wrench",
           link: {
             label: "Roofing and HVAC websites",
