@@ -2,6 +2,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 import { type Lhr, lcpReport } from "../lib/perf/lcp-report.ts";
+import {
+  INDEXABLE_CMS_ROUTES_ENV,
+  indexableCmsRoutes,
+  isNoindex,
+} from "../lib/perf/lighthouse-routes.ts";
+import { CMS_ROUTES } from "../tests/routes.ts";
 
 interface ManifestEntry {
   isRepresentativeRun: boolean;
@@ -18,6 +24,26 @@ function printLcpReports(outputDir: string): void {
     console.log(lcpReport(lhr).join("\n"));
   }
 }
+
+/**
+ * CMS routes join the noindex pass while they answer `noindex` and the indexable pass once they do
+ * not (lib/perf/lighthouse-routes.ts). A route that cannot be fetched fails the run.
+ */
+async function cmsRouteSets(): Promise<string> {
+  const base = (process.env.AUDIT_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const pages = await Promise.all(
+    CMS_ROUTES.map(async (route) => {
+      const response = await fetch(`${base}${route}`);
+      if (!response.ok) throw new Error(`${route} answered ${response.status}`);
+      const noindex = isNoindex(await response.text(), response.headers.get("x-robots-tag"));
+      console.log(`${route}: ${noindex ? "noindex pass" : "indexable pass"}`);
+      return { route, noindex };
+    }),
+  );
+  return indexableCmsRoutes(pages);
+}
+
+const indexableCms = await cmsRouteSets();
 
 /**
  * Runs Lighthouse CI for mobile and desktop, each for the indexable routes and for the noindex
@@ -37,6 +63,7 @@ const failed = runs
         ...process.env, // Not LHCI_*: lhci reads every LHCI_<option> variable as a CLI flag.
         LIGHTHOUSE_FORM_FACTOR: preset,
         LIGHTHOUSE_ROUTE_SET: routeSet,
+        [INDEXABLE_CMS_ROUTES_ENV]: indexableCms,
       },
     });
     if (preset === "mobile") {

@@ -4,6 +4,8 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from "paylo
 import { BLOG_CACHE_TAG } from "@/lib/blog/paths.ts";
 import { postChangeIsPublic } from "@/lib/blog/revalidate.ts";
 
+import { revalidateCaseStudies } from "./revalidate-case-studies.ts";
+
 /**
  * On-demand revalidation of every blog query (post pages, lists, header link, sitemap, llms.txt).
  * `expire: 0` means the next visitor gets fresh data, not a stale copy. Outside a Next.js request
@@ -17,16 +19,21 @@ export function revalidateBlog(): void {
   }
 }
 
-/** Authors, categories, media and FAQs: any change can show on a published post. */
+/**
+ * Authors, categories, media and FAQs: any change can show on a published post or case study, so
+ * both caches are cleared.
+ */
 type Doc = Record<string, unknown>;
 
 export const revalidateBlogAfterChange: CollectionAfterChangeHook = ({ doc }) => {
   revalidateBlog();
+  revalidateCaseStudies();
   return doc as Doc;
 };
 
 export const revalidateBlogAfterDelete: CollectionAfterDeleteHook = ({ doc }) => {
   revalidateBlog();
+  revalidateCaseStudies();
   return doc as Doc;
 };
 

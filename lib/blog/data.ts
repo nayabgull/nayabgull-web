@@ -36,7 +36,8 @@ const cachedAuthor = unstable_cache(
 
 /**
  * Runs a read, or returns `fallback` when there is no database (CI placeholder) or it fails. The
- * public site must never go down because the CMS is unreachable: the blog then just looks empty.
+ * public site must never go down because the CMS is unreachable: the blog and case studies then
+ * just look empty.
  * Errors are not cached, so the next request tries again.
  */
 export async function readSafely<T>(read: () => Promise<T>, fallback: T): Promise<T> {
@@ -45,7 +46,7 @@ export async function readSafely<T>(read: () => Promise<T>, fallback: T): Promis
     return await read();
   } catch (error) {
     // Server log only (Vercel logs), like the lead form.
-    process.stderr.write(`Blog query failed: ${String(error)}\n`);
+    process.stderr.write(`CMS query failed: ${String(error)}\n`);
     return fallback;
   }
 }

@@ -63,6 +63,12 @@ export const KEYWORDS: readonly KeywordEntry[] = [
     ],
   },
   {
+    url: "/case-studies",
+    pageType: "case-study-hub",
+    primary: "nayab gull case studies",
+    secondary: [],
+  },
+  {
     url: "/gohighlevel-agency",
     pageType: "hub",
     primary: "gohighlevel agency",

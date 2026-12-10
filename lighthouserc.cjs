@@ -34,6 +34,14 @@ const indexableRoutes = [
 // can never pass on them. They run separately with only that audit skipped; every other audit and
 // budget is the same (approved by Nayab 2026-11-17, quality-gates.md).
 const noindexRoutes = ["/privacy-policy", "/terms", "/thank-you"];
+// CMS pages (keep in sync with CMS_ROUTES in tests/routes.ts). The case study hub is `noindex, follow`
+// until the first case study is published, so it runs in the noindex pass until then (approved by
+// Nayab 2026-12-02). scripts/lhci.ts fetches each one and lists the indexable ones in
+// LIGHTHOUSE_INDEXABLE_CMS_ROUTES; unset means none is indexable yet.
+const cmsRoutes = ["/case-studies"];
+const indexableCms = (process.env.LIGHTHOUSE_INDEXABLE_CMS_ROUTES ?? "")
+  .split(",")
+  .filter((route) => route !== "");
 
 const MB = 1024 * 1024;
 
@@ -71,7 +79,9 @@ const preset = process.env.LIGHTHOUSE_FORM_FACTOR === "desktop" ? "desktop" : "m
 const minPerformance = preset === "desktop" ? 0.98 : 0.95;
 // LIGHTHOUSE_ROUTE_SET selects the routes: "indexable" (default) or "noindex". scripts/lhci.ts runs both.
 const noindex = process.env.LIGHTHOUSE_ROUTE_SET === "noindex";
-const routes = noindex ? noindexRoutes : indexableRoutes;
+const routes = noindex
+  ? [...noindexRoutes, ...cmsRoutes.filter((route) => !indexableCms.includes(route))]
+  : [...indexableRoutes, ...cmsRoutes.filter((route) => indexableCms.includes(route))];
 const outputDir = `reports/lighthouse/${preset}${noindex ? "-noindex" : ""}`;
 
 module.exports = {
