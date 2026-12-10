@@ -26,14 +26,21 @@ test.describe("AI receptionist for small business page", () => {
     await expect(form).toBeInViewport();
   });
 
-  test("closing band: a second demo form and the call button", async ({ page }) => {
+  test("closing CtaCard and demo section: both lead to the hero form, one form on the page", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     const closing = page.locator("#quote");
-    const form = closing.getByRole("form", { name: "Request your free demo" });
-    await expect(form.locator('input[name="type"]')).toHaveValue("demo");
-    await expect(form.getByRole("button", { name: "Get my free demo" })).toBeVisible();
-    await expect(page.getByRole("form")).toHaveCount(2);
-    await expect(page.getByRole("button", { name: "Get my free quote" })).toHaveCount(0);
+    await expect(closing.getByRole("link", { name: "Or contact us" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
+    await expect(page.getByRole("form")).toHaveCount(1);
+    // The demo number is not set yet, so the call button stays hidden.
+    await expect(page.getByRole("link", { name: "Call the demo line" })).toHaveCount(0);
+    await page.locator("#demo").getByRole("link", { name: "Request a custom demo" }).click();
+    await expect(page).toHaveURL(/#hero-quote$/);
+    await expect(page.getByRole("form", { name: "Get a free demo" })).toBeInViewport();
   });
 
   test("call flow: five steps from the caller to the text summary", async ({ page }) => {

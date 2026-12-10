@@ -27,9 +27,11 @@ import { Process } from "./Process.tsx";
 import { QuoteSection } from "./QuoteSection.tsx";
 import { BuildsSection } from "./refresh/BuildsSection.tsx";
 import { ChatDemoSection } from "./refresh/ChatDemo.tsx";
+import { DemoLineSection } from "./refresh/DemoLine.tsx";
 import { FixFlowSection } from "./refresh/FixFlowSection.tsx";
 import { IconCardsSection } from "./refresh/IconCards.tsx";
 import { LitStepsSection } from "./refresh/LitSteps.tsx";
+import { ProcessTrackSection } from "./refresh/ProcessTrack.tsx";
 import { ProofSlot } from "./refresh/ProofSlot.tsx";
 import { WorkflowDemoSection } from "./refresh/WorkflowDemo.tsx";
 
@@ -77,6 +79,10 @@ function BlockSection({ block }: { block: Block }) {
       return <LitStepsSection block={block} />;
     case "chat-demo":
       return <ChatDemoSection block={block} />;
+    case "process-track":
+      return <ProcessTrackSection block={block} />;
+    case "demo-line":
+      return <DemoLineSection block={block} />;
     case "workflow-demo":
       return <WorkflowDemoSection block={block} />;
     case "slot":

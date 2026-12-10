@@ -311,8 +311,10 @@ export interface IconCard {
 /** Cards with an icon tile, a border and a hover lift (components/sections/refresh/IconCards.tsx). */
 export interface IconCardsBlock extends BlockBase {
   kind: "icon-cards";
-  columns: 2 | 3 | 4;
+  columns: 2 | 3 | 4 | 5;
   items: readonly IconCard[];
+  /** The cards glow in turn while the section is on screen (a light animation). */
+  lit?: boolean;
   outro?: Rich;
 }
 
@@ -342,6 +344,33 @@ export interface BuildsBlock extends BlockBase {
   };
   stepsHeading: string;
   steps: readonly { title: string; when: string; text: string }[];
+}
+
+/**
+ * Process as a track: the steps are cards joined by a line that fills while a call travels along
+ * it, a row on wide screens and a column on phones. Tool chips (our tools, text plus a small
+ * drawn icon) sit under it. HTML and CSS only (refresh.css, ".pt-*").
+ */
+export interface ProcessTrackBlock extends BlockBase {
+  kind: "process-track";
+  steps: readonly { title: string; text: string; icon: IconName }[];
+  /** Only tools we really use: n8n, Make, Zapier, GoHighLevel, Vapi, OpenAI. */
+  toolsHeading: string;
+  tools: readonly { tool: ToolName; text: string }[];
+  outro?: string;
+}
+
+export type ToolName = "n8n" | "Make" | "Zapier" | "GoHighLevel" | "Vapi" | "OpenAI";
+
+/**
+ * Demo section: "Call the demo line" (a tel: link, shown only when DEMO_LINE_PHONE in
+ * content/demo-line.ts is set) and "Request a custom demo" (a link to the hero form).
+ */
+export interface DemoLineBlock extends BlockBase {
+  kind: "demo-line";
+  paragraphs: readonly string[];
+  callLabel: string;
+  requestLabel: string;
 }
 
 /**
@@ -406,6 +435,8 @@ export type Block =
   | FixFlowBlock
   | BuildsBlock
   | SlotBlock
+  | ProcessTrackBlock
+  | DemoLineBlock
   | WorkflowDemoBlock
   | ProseBlock
   | CardsBlock

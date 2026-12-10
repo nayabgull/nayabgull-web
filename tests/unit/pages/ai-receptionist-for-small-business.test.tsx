@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CallFlowSection } from "@/components/sections/blocks/CallFlowSection.tsx";
 import { ContentPage } from "@/components/sections/ContentPage.tsx";
+import { DemoLineSection, demoLineHref } from "@/components/sections/refresh/DemoLine.tsx";
+import { IconCardsSection } from "@/components/sections/refresh/IconCards.tsx";
+import { ProcessTrackSection } from "@/components/sections/refresh/ProcessTrack.tsx";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs.tsx";
+import { DEMO_LINE_PHONE } from "@/content/demo-line.ts";
 import { FOOTER_NAV, isNavGroup, PRIMARY_NAV } from "@/content/navigation.ts";
 import { aiAutomationAgency } from "@/content/pages/ai-automation-agency.ts";
 import { aiReceptionistForSmallBusiness as content } from "@/content/pages/ai-receptionist-for-small-business.ts";
@@ -14,6 +18,7 @@ import { faqPlainText } from "@/lib/content/faq.ts";
 import { words } from "@/lib/content/readability.ts";
 import { keywordFor } from "@/lib/seo/keywords.ts";
 import { pageJsonLd } from "@/lib/seo/page-jsonld.ts";
+import { sitePath } from "@/lib/seo/site.ts";
 import { snapshot } from "@/lib/seo/snapshot.ts";
 
 vi.mock("next/image", () => ({ default: () => null }));
@@ -62,9 +67,9 @@ const ENTITIES: Record<string, readonly string[]> = {
 
 /** Approved word for word by Nayab (task of 2026-11-19). */
 const OWNERSHIP_ANSWER =
-  "My clients do. In most projects, the client buys the tools in their own name, such as Vapi, a phone number or a CRM. I build everything inside those accounts: the call flows, the prompts and the full setup. At launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.";
+  "Our clients do. In most projects, the client buys the tools in their own name, such as Vapi, a phone number or a CRM. We build everything inside those accounts: the call flows, the prompts and the full setup. At launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.";
 const TIME_ZONE_ANSWER =
-  "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.";
+  "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.";
 
 describe("AI receptionist for small business page", () => {
   const entry = keywordFor(PATH);
@@ -172,16 +177,24 @@ describe("AI receptionist for small business page", () => {
     expect(within(nav).getByText("AI receptionist")).toHaveAttribute("aria-current", "page");
   });
 
-  it("links to the hub, the AI agent page, GoHighLevel and roofing, and the hub links back down", () => {
+  it("links to the hub, the five industries and contact, within 3 to 8 pages", () => {
     const hrefs = new Set(page.links.map((link) => link.href));
-    for (const href of [
-      "/ai-automation-agency",
-      "/ai-automation-agency/ai-agent-development",
-      "/gohighlevel-agency",
+    const industries = [
+      "/industries/law-firm-website-design",
+      "/industries/dental-medical-website-design",
+      "/industries/real-estate-website-design",
       "/industries/roofing-hvac-website-design",
-    ]) {
+      "/industries/contractor-website-design",
+    ];
+    for (const href of ["/ai-automation-agency", "/contact", ...industries]) {
       expect(hrefs, href).toContain(href);
     }
+    const targets = new Set(
+      page.links.filter((link) => link.href.startsWith("/")).map((link) => sitePath(link.href)),
+    );
+    targets.delete(PATH);
+    expect(targets.size).toBeLessThanOrEqual(8);
+    expect(targets.size).toBeGreaterThanOrEqual(3);
     const hub = render$(aiAutomationAgency);
     expect(hub.links.find((link) => link.href === PATH)?.text).toBe(
       "AI receptionist for small business",
@@ -233,5 +246,92 @@ describe("CallFlowSection", () => {
   it("does not animate (no animation classes)", () => {
     const { container } = render(<CallFlowSection block={flow} />);
     expect(container.innerHTML).not.toMatch(/animate-|flow-ring|transition/);
+  });
+});
+
+describe("refreshed sections", () => {
+  it('speaks as "we" with a new hero line, no eyebrow and a closing CtaCard', () => {
+    expect(content.voice).toBe("we");
+    expect(content.hero.eyebrow).toBeUndefined();
+    expect(page.bodyText).not.toContain("I run a small web development agency");
+    expect(content.hero.lede).toMatch(/^Our AI receptionist for small business answers every call/);
+    expect(content.ctaCard?.button).toEqual({ label: "Get a free demo", href: "#hero-quote" });
+    expect(content.ctaCard?.link).toEqual({ label: "Or contact us", href: "/contact" });
+    expect(content.closing).toBeUndefined();
+    const answers = (content.faq?.items ?? []).map((item) => item.answer).join(" ");
+    expect(answers).not.toMatch(/\b(I|my|me)\b/);
+  });
+
+  it("replaces the tool list with five benefits under an H2 that keeps AI voice agent", () => {
+    const benefits = content.blocks.find((candidate) => candidate.id === "benefits");
+    if (benefits?.kind !== "icon-cards") throw new Error("No benefits block.");
+    expect(benefits.heading).toBe("5 Ways an AI Voice Agent Helps Your Business");
+    expect(benefits.items.map((item) => item.title)).toEqual([
+      "Every call answered, 24/7",
+      "No lost jobs from missed calls",
+      "Caller details saved to your CRM",
+      "Appointments booked in your calendar",
+      "Your staff is not interrupted",
+    ]);
+    expect(content.blocks.some((candidate) => candidate.id === "build")).toBe(false);
+    expect(page.headings.some((heading) => heading.text === benefits.heading)).toBe(true);
+  });
+
+  it("shows one card with a link for each of the five industries", () => {
+    const who = content.blocks.find((candidate) => candidate.id === "who-its-for");
+    if (who?.kind !== "icon-cards") throw new Error("No industries block.");
+    expect(who.items.map((item) => item.title)).toEqual([
+      "Law firms",
+      "Dental and medical",
+      "Real estate",
+      "Roofing and HVAC",
+      "Contractors",
+    ]);
+    expect(who.lit).toBe(true);
+    for (const item of who.items) expect(item.link?.href).toMatch(/^\/industries\//);
+    render(<IconCardsSection block={who} />);
+    expect(screen.getAllByRole("link")).toHaveLength(5);
+  });
+
+  it("animates the process as a track with four steps and the Vapi, OpenAI and GoHighLevel tools", () => {
+    const track = content.blocks.find((candidate) => candidate.id === "process");
+    if (track?.kind !== "process-track") throw new Error("No process track.");
+    expect(track.steps).toHaveLength(4);
+    expect(track.tools.map((item) => item.tool)).toEqual(["Vapi", "OpenAI", "GoHighLevel"]);
+    const { container } = render(<ProcessTrackSection block={track} />);
+    expect(container.querySelectorAll(".pt-step")).toHaveLength(4);
+    expect(container.querySelectorAll(".pt-line")).toHaveLength(3);
+    expect(container.querySelectorAll(".tool-chip svg")).toHaveLength(3);
+    expect(JSON.stringify(track)).not.toMatch(/\b(day|week|month)s?\b/i);
+  });
+});
+
+describe("demo section", () => {
+  const demo = content.blocks.find((candidate) => candidate.id === "demo");
+  if (demo?.kind !== "demo-line") throw new Error("No demo block.");
+
+  it("hides the call button while the config number is empty and still offers a custom demo", () => {
+    expect(DEMO_LINE_PHONE).toBe("");
+    render(<DemoLineSection block={demo} />);
+    expect(screen.queryByRole("link", { name: "Call the demo line" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Request a custom demo" })).toHaveAttribute(
+      "href",
+      "#hero-quote",
+    );
+  });
+
+  it("shows the call button as a tel: link once a number is set", () => {
+    render(<DemoLineSection block={demo} phone="+1 (555) 010-0123" />);
+    expect(screen.getByRole("link", { name: "Call the demo line" })).toHaveAttribute(
+      "href",
+      "tel:+15550100123",
+    );
+    expect(screen.getByRole("link", { name: "Request a custom demo" })).toBeInTheDocument();
+  });
+
+  it("builds a tel: link only from a real phone number", () => {
+    expect(demoLineHref("")).toBeUndefined();
+    expect(demoLineHref("call us")).toBeUndefined();
+    expect(demoLineHref("555-010-0123")).toBe("tel:5550100123");
   });
 });
