@@ -4,8 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CompareSection } from "@/components/sections/blocks/CompareSection.tsx";
 import { FeaturesSection } from "@/components/sections/blocks/FeaturesSection.tsx";
-import { StepperSection } from "@/components/sections/blocks/StepperSection.tsx";
 import { ContentPage } from "@/components/sections/ContentPage.tsx";
+import { ChatDemoSection } from "@/components/sections/refresh/ChatDemo.tsx";
+import { LitStepsSection } from "@/components/sections/refresh/LitSteps.tsx";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs.tsx";
 import { aiAgentDevelopment } from "@/content/pages/ai-agent-development.ts";
 import { aiAutomationAgency } from "@/content/pages/ai-automation-agency.ts";
@@ -72,12 +73,12 @@ const EXACT_FAQ = [
   {
     question: "Who owns the accounts and the work?",
     answer:
-      "My clients do. In most projects, the client buys the tools in their own name, such as the chatbot platform, a WhatsApp Business account or a CRM. I build everything inside those accounts: the chatbot, the prompts and the full setup. At launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+      "Our clients do. In most projects, the client buys the tools in their own name, such as the chatbot platform, a WhatsApp Business account or a CRM. We build everything inside those accounts: the chatbot, the prompts and the full setup. At launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
   },
   {
     question: "Do you work in US time zones?",
     answer:
-      "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+      "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
   },
 ];
 
@@ -233,15 +234,14 @@ describe("chatbot sections", () => {
     ).toEqual(["Question", "AI chatbot", "AI agent"]);
     expect(within(table).getAllByRole("rowheader").length).toBeLessThanOrEqual(5);
     expect(
-      screen.getByRole("link", { name: "how I build AI agents for business tasks" }),
+      screen.getByRole("link", { name: "how we build AI agents for business tasks" }),
     ).toHaveAttribute("href", AGENT_PATH);
   });
 
-  it("shows six use-case cards", () => {
+  it("shows six use-case cards beside an animated chat that books a call", () => {
     const useCases = block("use-cases");
-    if (useCases.kind !== "features") throw new Error("Not a features block.");
-    render(<FeaturesSection block={useCases} />);
-    expect(screen.getAllByRole("listitem")).toHaveLength(6);
+    if (useCases.kind !== "chat-demo") throw new Error("Not a chat-demo block.");
+    render(<ChatDemoSection block={useCases} />);
     for (const title of [
       "Website FAQ bot",
       "Lead capture and booking",
@@ -250,8 +250,19 @@ describe("chatbot sections", () => {
       "After-hours support",
       "Handoff to a person",
     ]) {
-      expect(screen.getByText(title, { selector: "strong" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     }
+    expect(useCases.items).toHaveLength(6);
+    expect(useCases.demo.messages.map((message) => message.from)).toEqual([
+      "customer",
+      "agent",
+      "customer",
+      "agent",
+    ]);
+    expect(useCases.demo.events.map((event) => event.text)).toEqual([
+      "Lead saved in your CRM",
+      "Call booked: Tuesday, 10:00 AM",
+    ]);
   });
 
   it("names the three channels and what the bot learns", () => {
@@ -270,12 +281,30 @@ describe("chatbot sections", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(6);
   });
 
-  it("numbers four process steps with no timeline yet", () => {
+  it("lights up four process steps with no timeline yet", () => {
     const process = block("process");
-    if (process.kind !== "stepper") throw new Error("Not a stepper block.");
-    const { container } = render(<StepperSection block={process} />);
+    if (process.kind !== "lit-steps") throw new Error("Not a lit-steps block.");
+    render(<LitStepsSection block={process} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    expect(container.querySelector("ol")?.getAttribute("style")).toContain("--stepper-count: 4");
     expect(JSON.stringify(process)).not.toMatch(/\b(day|week|month)s?\b/i);
+  });
+
+  it('speaks as "we" with a new one-line hero and a closing CtaCard plus an empty reviews slot', () => {
+    expect(content.voice).toBe("we");
+    expect(content.hero.eyebrow).toBeUndefined();
+    expect(page.bodyText).not.toContain("I run a small web development agency");
+    expect(content.hero.lede).toBe(
+      "Our AI chatbot development services give you a bot that knows your business, captures leads and books calls, even at night.",
+    );
+    expect(content.ctaCard?.button).toEqual({ label: "Get a free demo", href: "#hero-quote" });
+    expect(content.ctaCard?.link).toEqual({ label: "Or contact us", href: "/contact" });
+    expect(content.closing).toBeUndefined();
+    expect(block("reviews")).toMatchObject({
+      kind: "slot",
+      source: "reviews",
+      category: "chatbots",
+    });
+    const answers = (content.faq?.items ?? []).map((item) => item.answer).join(" ");
+    expect(answers).not.toMatch(/\b(I|my|me)\b/);
   });
 });
