@@ -32,3 +32,18 @@ export function viewportMatrix(): Viewport[] {
     }),
   );
 }
+
+/**
+ * Visual snapshots (0.1% diff) are compared only in Chromium, in portrait, at these widths
+ * (frontend.md §1). Layout checks run on the full matrix in every browser.
+ */
+export const VISUAL_SNAPSHOT_WIDTHS: readonly number[] = [375, 768, 1440];
+export const VISUAL_SNAPSHOT_PROJECT = "chromium";
+
+export function hasVisualSnapshot(viewport: Viewport, projectName: string): boolean {
+  return (
+    projectName === VISUAL_SNAPSHOT_PROJECT &&
+    viewport.label === `${viewport.width}-portrait` &&
+    VISUAL_SNAPSHOT_WIDTHS.includes(viewport.width)
+  );
+}

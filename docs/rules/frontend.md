@@ -22,7 +22,9 @@
 | Laptops | 1280, 1366, 1440 |
 | Desktop / 4K | 1920, 2560 |
 
-Each width runs in portrait (and landscape for phones/tablets), light and dark theme, in Chromium, Firefox and WebKit. Fails on: `scrollWidth > clientWidth`, overlapping interactive elements, text overflow/clipping, tap targets < 44 px, or visual diff > 0.1% from the approved snapshot.
+Each width runs in portrait (and landscape for phones/tablets), light and dark theme, in Chromium, Firefox and WebKit. Layout checks fail on: `scrollWidth > clientWidth`, overlapping interactive elements, text overflow/clipping, tap targets < 44 px.
+
+Visual snapshots (diff > 0.1% from the approved snapshot fails) are compared only in **Chromium, portrait, at 375, 768 and 1440 px, light and dark** (approved by Nayab 2026-12-03). The layout checks above stay on the full matrix in all three browsers.
 
 Before launch, manual check on real devices: iPhone (Safari), Samsung (Chrome), iPad, Pixel, a Windows laptop (Edge).
 
