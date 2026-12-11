@@ -56,7 +56,8 @@ describe.each(LEGAL)("legal page $path", (content) => {
     expect(findBannedPhrases(page.bodyText)).toEqual([]);
     expect(content.hero.primaryCta).toBeUndefined();
     expect(content.hero.form).toBeUndefined();
-    expect(page.bodyText).toContain("Last updated: November 14, 2026.");
+    const date = content === privacyPolicy ? "December 2, 2026" : "November 14, 2026";
+    expect(page.bodyText).toContain(`Last updated: ${date}.`);
   });
 
   it("links only to pages that exist", () => {
@@ -120,6 +121,14 @@ describe("auditNoindexPage", () => {
     const rules = auditNoindexPage(broken, "/privacy-policy", []).map((issue) => issue.rule);
     expect(rules).toEqual(
       expect.arrayContaining(["title-length", "canonical-present", "h1-single", "html-lang"]),
+    );
+  });
+});
+
+describe("privacy policy", () => {
+  it("says that the quote form saves consent choices", () => {
+    expect(render(privacyPolicy).bodyText).toContain(
+      "Your consent choices on the quote form: that you agreed to be contacted, whether you agreed to texts, and the date and time you sent the form.",
     );
   });
 });

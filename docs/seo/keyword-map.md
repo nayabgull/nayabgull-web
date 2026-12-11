@@ -16,6 +16,20 @@ Rules: one primary keyword per page; a keyword appears as a target on one page o
 | Hire | /hire-full-stack-developer | hire full stack developer | 100–1K · Low · $51 | hire web developer, hire website developer, website designers for hire (1K–10K), hire freelance web developer, freelance web developer, hire frontend developer |
 | Hire SaaS | /hire-saas-developer | hire saas developer (approved by Nayab 2026-11-17) | 100–1K · Low · KD 4 | saas developer, custom saas development, saas development agency, saas app development, saas development services, saas web development company |
 
+## Case studies
+
+| Page | URL | Primary | Volume · Comp · Bid | Secondary |
+| --- | --- | --- | --- | --- |
+| Hub | /case-studies | nayab gull case studies (brand, approved by Nayab 2026-12-02) | — (no case study keyword in research; no estimate) | — |
+
+Rule for each case study page (approved by Nayab 2026-12-02):
+
+- Primary: `<industry> <service> case study`, lowercase, for example `law firm ai receptionist case study`. It must not be a keyword of any other page.
+- URL: `/case-studies/<industry>-<service>` (5 words max, "case study" is left out because the path already says it), for example `/case-studies/law-firm-ai-receptionist`.
+- No secondary keywords: the commercial keyword stays with the service page the case study links to.
+- Volume: research pending until a number is in `docs/seo/research/`. Never estimated.
+- Each case study gets a small keyword PR (one row in the table above, mirrored in `lib/seo/keywords.ts`) before it is published. The publish hook blocks a case study whose URL is not registered.
+
 ## GoHighLevel hub (priority 1)
 
 | Page | URL | Primary | Volume · Comp · Bid | Secondary |

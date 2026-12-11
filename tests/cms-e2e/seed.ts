@@ -1,6 +1,7 @@
 /**
- * Seeds the throwaway e2e database with one published test post, one draft, and what they point
- * to. Run with `pnpm test:e2e:cms:seed` (payload run). It refuses to touch any database that is not
+ * Seeds the throwaway e2e database with one published test post, one draft, two SAMPLE case studies,
+ * a draft case study and what they point to. Also the local database for design work
+ * (`pnpm seed:samples`). Run with `pnpm test:e2e:cms:seed` (payload run). It refuses to touch any database that is not
  * a local test database, so a test post can never reach Neon.
  *
  * The post is created through the Local API as a draft, then marked published with SQL: its
@@ -15,6 +16,7 @@ import type { Post } from "@/payload-types.ts";
 import config from "@payload-config";
 
 import { E2E } from "./fixtures.ts";
+import { seedCaseStudies } from "./seed-case-studies.ts";
 
 function assertTestDatabase(uri: string | undefined): void {
   const url = new URL(uri ?? "");
@@ -58,7 +60,14 @@ const link = (url: string, label: string) => ({
 });
 
 async function clean(payload: Payload): Promise<void> {
-  for (const collection of ["posts", "faqs", "categories", "authors", "media"] as const) {
+  for (const collection of [
+    "case-studies",
+    "posts",
+    "faqs",
+    "categories",
+    "authors",
+    "media",
+  ] as const) {
     await payload.delete({ collection, where: { id: { exists: true } } });
   }
 }
@@ -179,8 +188,11 @@ async function seed(): Promise<void> {
     UPDATE "posts" SET "_status" = 'published',
       "date_published" = '2026-11-02T10:00:00Z', "date_modified" = '2026-11-10T10:00:00Z'
     WHERE "slug" = ${E2E.post}`);
+  await seedCaseStudies(payload, author.id);
   process.stdout.write(
-    `Seeded the e2e test database: /blog/${E2E.post} (published), /blog/${E2E.draft} (draft).\n`,
+    `Seeded the e2e test database: /blog/${E2E.post} (published), /blog/${E2E.draft} (draft), ` +
+      `/case-studies/${E2E.caseStudy} and /case-studies/${E2E.hiddenCaseStudy} (SAMPLE, published), ` +
+      `/case-studies/${E2E.draftCaseStudy} (draft).\n`,
   );
 }
 

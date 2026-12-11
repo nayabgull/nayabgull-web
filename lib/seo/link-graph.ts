@@ -50,14 +50,18 @@ export function clickDepths(graph: ReadonlyMap<string, readonly string[]>): Map<
 
 /**
  * seo.md §4: every page is reachable within 3 clicks of the homepage and has at least one
- * incoming internal link from another page (no orphans).
+ * incoming internal link from another page (no orphans). `redirectOnly` pages (/thank-you) are
+ * reached only through a redirect, so they are exempt from both (approved by Nayab 2026-12-02).
  */
-export function checkLinkGraph(graph: ReadonlyMap<string, readonly string[]>): Issue[] {
+export function checkLinkGraph(
+  graph: ReadonlyMap<string, readonly string[]>,
+  redirectOnly: readonly string[] = [],
+): Issue[] {
   const depths = clickDepths(graph);
   const incoming = new Set([...graph.values()].flat());
   const issues: Issue[] = [];
   for (const path of graph.keys()) {
-    if (path === "/") continue;
+    if (path === "/" || redirectOnly.includes(path)) continue;
     if (!incoming.has(path)) {
       issues.push({ rule: "orphan-page", message: `${path} has no incoming internal link.` });
     }

@@ -15,12 +15,27 @@ overrides:
   # (approved by Nayab 2026-10-24).
   "chromium-bidi": 157.0.8090-0
   # Added with Payload CMS (approved by Nayab 2026-11-05).
-  # dompurify <3.4.17 (GHSA-cg2g-xh64-v4q7 critical, GHSA-mrv2-3pqr-j5jr high) comes in through
-  # @payloadcms/ui > monaco-editor; 3.4.17 is the patched release.
-  dompurify@<3.4.17: 3.4.17
+  # dompurify <3.5.0 (GHSA-cg2g-xh64-v4q7 critical, GHSA-mrv2-3pqr-j5jr high, GHSA-hrxw-jjj6-2g2j) comes
+  # in through @payloadcms/ui > monaco-editor; 3.5.0 is the patched release (approved by Nayab 2026-12-11).
+  dompurify@<3.5.0: 3.5.0
   # happy-dom <=21.0.3 (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8, high) comes in through
   # @lexical/headless and vitest; 21.0.4 is the patched release.
   happy-dom@<21.0.4: 21.0.4
+  # Advisories published 2026-12-02 (approved by Nayab 2026-12-02). Remove each once the parent
+  # packages ship the patched range themselves.
+  # cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, critical, command injection on Windows batch files)
+  # comes in through eslint and its plugins; 7.1.2 is the latest patched 7.x release.
+  "cross-spawn@>=7.0.0 <7.1.0": 7.1.2
+  # ws (GHSA-37g9-w4hg-h9qr, high, memory exhaustion via automatic pong replies): 8.x comes in
+  # through payload (runtime), 7.x through @lhci/cli > lighthouse. Patched in 8.23.0 and 7.5.14.
+  "ws@>=8.0.0 <8.23.0": 8.23.1
+  "ws@>=7.0.0 <7.5.14": 7.5.14
+  # tar <8.0.2 (GHSA-25mm-r35j-6hgm and 16 more, high, symlink escapes, PAX header and resource
+  # exhaustion bugs) comes in only through license-checker-rseidelsohn > @npmcli/arborist > pacote
+  # and node-gyp (dev). Patched only in 8.x; tar 8 still ships CommonJS. license-checker reads
+  # node_modules and never extracts tarballs. 8.0.4, not 8.0.5: 8.0.5 is younger than pnpm's
+  # minimumReleaseAge, and that safeguard stays on.
+  "tar@<8.0.2": 8.0.4
 
 # picomatch <=4.0.7 (GHSA-fc5q-39xc-vjpf, high, ReDoS via crafted extglob patterns) has no patched
 # release on npm yet (latest is 4.0.7). In production dependencies it is reached only through

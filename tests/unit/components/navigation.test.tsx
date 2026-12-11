@@ -14,7 +14,7 @@ import {
   PRIMARY_NAV,
   primaryNav,
 } from "@/content/navigation.ts";
-import { ALL_ROUTES } from "@/lib/seo/routes.ts";
+import { ALL_ROUTES, REDIRECT_ONLY_ROUTES } from "@/lib/seo/routes.ts";
 
 afterEach(cleanup);
 
@@ -25,9 +25,14 @@ describe("navigation data", () => {
     expect(hrefs.filter((href) => !ALL_ROUTES.includes(href))).toEqual([]);
   });
 
-  it("links every public page from the footer, the legal pages included", () => {
+  it("never links to a page that is reached only by a redirect (/thank-you)", () => {
+    expect(navHrefs().filter((href) => REDIRECT_ONLY_ROUTES.includes(href))).toEqual([]);
+  });
+
+  it("links every other public page from the footer, the legal pages included", () => {
     const footer = FOOTER_NAV.flatMap((group) => group.links.map((link) => link.href));
-    expect(ALL_ROUTES.filter((route) => !footer.includes(route))).toEqual([]);
+    const linkable = ALL_ROUTES.filter((route) => !REDIRECT_ONLY_ROUTES.includes(route));
+    expect(linkable.filter((route) => !footer.includes(route))).toEqual([]);
   });
 
   it("has the agreed header items: four dropdowns, About and Contact", () => {

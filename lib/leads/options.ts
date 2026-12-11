@@ -27,7 +27,8 @@ export const SERVICES = [
   { value: "ai-agent", label: "AI agent" },
   { value: "ai-automation", label: "Automation (n8n, Zapier, workflows)" },
   { value: "full-system", label: "Full system" },
-  { value: "not-sure", label: "Not sure yet" },
+  { value: "custom-project", label: "Custom project" },
+  { value: "other", label: "Other" },
 ] as const satisfies readonly Option[];
 
 /** What the visitor asked for: a written quote (default) or a custom demo. */

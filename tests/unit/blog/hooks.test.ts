@@ -33,7 +33,9 @@ describe("blog revalidation hooks", () => {
         args(doc) as unknown as Parameters<typeof hooks.revalidateBlogAfterDelete>[0],
       ),
     ).toBe(doc);
-    expect(revalidateTag).toHaveBeenCalledTimes(2);
+    // Each call clears the blog and the case study caches: both can show authors and media.
+    expect(revalidateTag).toHaveBeenCalledTimes(4);
+    expect(revalidateTag).toHaveBeenCalledWith("case-studies", { expire: 0 });
   });
 
   it("ignores the error Next.js throws outside a request (scripts, migrations)", () => {

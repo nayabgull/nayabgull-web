@@ -2,7 +2,10 @@ import { execFileSync } from "node:child_process";
 
 import { describe, expect, it } from "vitest";
 
+import { INDEXABLE_CMS_ROUTES_ENV } from "@/lib/perf/lighthouse-routes.ts";
 import { INDEXABLE_ROUTES, NOINDEX_ROUTES } from "@/lib/seo/routes.ts";
+
+import { CMS_ROUTES } from "../../routes.ts";
 
 const BASE = "http://localhost:3000";
 
@@ -12,7 +15,11 @@ interface Collect {
 }
 
 /** Loads lighthouserc.cjs in a fresh Node process, the way lhci does, for one route set. */
-function load(routeSet: "indexable" | "noindex", formFactor = "mobile"): Collect {
+function load(
+  routeSet: "indexable" | "noindex",
+  formFactor = "mobile",
+  indexableCms = "",
+): Collect {
   const json = execFileSync(
     process.execPath,
     ["-e", 'process.stdout.write(JSON.stringify(require("./lighthouserc.cjs").ci.collect))'],
@@ -23,6 +30,7 @@ function load(routeSet: "indexable" | "noindex", formFactor = "mobile"): Collect
         AUDIT_BASE_URL: BASE,
         LIGHTHOUSE_ROUTE_SET: routeSet,
         LIGHTHOUSE_FORM_FACTOR: formFactor,
+        [INDEXABLE_CMS_ROUTES_ENV]: indexableCms,
       },
     },
   );
@@ -40,7 +48,8 @@ describe("lighthouserc.cjs", () => {
 
   it("audits every noindex route and skips only is-crawlable there", () => {
     const collect = load("noindex");
-    expect(paths(collect)).toEqual([...NOINDEX_ROUTES]);
+    // The case study hub stays in the noindex pass until a case study is published.
+    expect(paths(collect)).toEqual([...NOINDEX_ROUTES, ...CMS_ROUTES]);
     expect(collect.settings).toEqual({
       throttlingMethod: "devtools",
       skipAudits: ["is-crawlable"],
@@ -57,5 +66,14 @@ describe("lighthouserc.cjs", () => {
       preset: "desktop",
       skipAudits: ["is-crawlable"],
     });
+  });
+
+  it("moves a CMS route to the indexable pass once it is indexable", () => {
+    const indexable = CMS_ROUTES.join(",");
+    expect(paths(load("indexable", "mobile", indexable))).toEqual([
+      ...INDEXABLE_ROUTES,
+      ...CMS_ROUTES,
+    ]);
+    expect(paths(load("noindex", "mobile", indexable))).toEqual([...NOINDEX_ROUTES]);
   });
 });
