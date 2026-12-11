@@ -66,7 +66,7 @@ test.describe("AI chatbot development page", () => {
     await page.goto(PATH);
     await expect(page.locator("#use-cases li")).toHaveCount(6);
     await expect(page.locator("#channels li")).toHaveCount(3);
-    await expect(page.locator("#process .stepper-step")).toHaveCount(4);
+    await expect(page.locator("#process .lit-step")).toHaveCount(4);
   });
 
   test("breadcrumb goes up to the AI automation hub, and the hub links back down", async ({

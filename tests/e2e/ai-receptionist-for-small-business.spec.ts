@@ -117,7 +117,7 @@ test.describe("AI receptionist for small business page", () => {
       has: page.locator("summary", { hasText: "Who owns the accounts and the work?" }),
     });
     await owner.locator("summary").click();
-    await expect(owner).toContainText("My clients do.");
+    await expect(owner).toContainText("Our clients do.");
     const text = (await page.locator("main").textContent()) ?? "";
     expect(text).not.toMatch(/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/);
   });

@@ -49,7 +49,7 @@ test.describe("Business process automation services page", () => {
     const table = page.getByRole("table", { name: /Manual vs automated/ });
     await expect(table.getByRole("columnheader")).toHaveText(["Task", "Done by hand", "Automated"]);
     await expect(table.getByRole("rowheader")).toHaveCount(6);
-    await expect(page.locator("#process .stepper-step")).toHaveCount(4);
+    await expect(page.locator("#process .lit-step")).toHaveCount(4);
 
     await page.setViewportSize({ width: 320, height: 740 });
     const overflow = await page.evaluate(
@@ -62,7 +62,7 @@ test.describe("Business process automation services page", () => {
     await page.goto(PATH);
     const faq = page.locator("#faq");
     await faq.getByText("Who owns the accounts and the work?").click();
-    await expect(faq.getByText(/My clients do\. In most projects/)).toBeVisible();
+    await expect(faq.getByText(/Our clients do\. In most projects/)).toBeVisible();
     await faq.getByText("Do you work in US time zones?").click();
     await expect(faq.getByText(/9 AM to 3 PM Eastern Time/)).toBeVisible();
   });

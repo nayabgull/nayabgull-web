@@ -13,7 +13,8 @@ const vars = (row: number, cell: number, count: number) =>
 
 /**
  * Problem → AI step → result, one row per problem. While the section is on screen the rows light
- * up in turn, left to right (refresh.css, ".seq-*"). Without motion every row shows as is.
+ * up in turn, left to right (refresh.css, ".seq-*"). Without motion every row shows as is. The
+ * column labels sit above the rows on desktop and inside each cell on phones.
  */
 export function FixFlowSection({ block }: { block: FixFlowBlock }) {
   const headingId = `${block.id}-heading`;
@@ -27,14 +28,11 @@ export function FixFlowSection({ block }: { block: FixFlowBlock }) {
         intro={block.intro ? <RichText value={block.intro} /> : undefined}
       />
       <InView className="mx-auto mt-12 max-w-5xl">
-        <div
-          aria-hidden="true"
-          className="hidden grid-cols-[1fr_auto_1fr_auto_1fr] gap-3 px-2 pb-3 text-small font-semibold tracking-[0.12em] text-text-muted uppercase md:grid"
-        >
+        <div className="hidden grid-cols-[1fr_auto_1fr_auto_1fr] gap-3 px-2 pb-3 text-small font-semibold tracking-[0.12em] text-text-muted uppercase md:grid">
           <span>{block.labels.problem}</span>
-          <span className="w-6" />
+          <span aria-hidden="true" className="w-6" />
           <span>{block.labels.step}</span>
-          <span className="w-6" />
+          <span aria-hidden="true" className="w-6" />
           <span>{block.labels.result}</span>
         </div>
         <ol className="grid gap-10 md:gap-4">
@@ -48,7 +46,7 @@ export function FixFlowSection({ block }: { block: FixFlowBlock }) {
                 <p className="fix-cell fix-problem seq-item" style={vars(index, 0, count)}>
                   <Icon aria-hidden="true" className="size-5 shrink-0 text-danger" />
                   <span>
-                    <span className="sr-only">{block.labels.problem}: </span>
+                    <span className="fix-label">{block.labels.problem}</span>
                     {row.problem}
                   </span>
                 </p>
@@ -56,7 +54,7 @@ export function FixFlowSection({ block }: { block: FixFlowBlock }) {
                 <p className="fix-cell fix-step seq-item" style={vars(index, 1, count)}>
                   <SparkIcon aria-hidden="true" className="size-5 shrink-0 text-accent" />
                   <span>
-                    <span className="sr-only">{block.labels.step}: </span>
+                    <span className="fix-label">{block.labels.step}</span>
                     {row.step}
                   </span>
                 </p>
@@ -64,7 +62,7 @@ export function FixFlowSection({ block }: { block: FixFlowBlock }) {
                 <p className="fix-cell fix-result seq-item" style={vars(index, 2, count)}>
                   <CheckIcon aria-hidden="true" className="size-5 shrink-0 text-lime-text" />
                   <span>
-                    <span className="sr-only">{block.labels.result}: </span>
+                    <span className="fix-label">{block.labels.result}</span>
                     {row.result}
                   </span>
                 </p>

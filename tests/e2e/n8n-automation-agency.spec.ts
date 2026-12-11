@@ -70,10 +70,18 @@ test.describe("n8n automation agency page", () => {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await crumbs.getByRole("link", { name: "AI automation agency" }).click();
     await expect(page).toHaveURL(/\/ai-automation-agency$/);
-    await page
-      .locator("#related")
-      .getByRole("link", { name: "n8n automation agency", exact: true })
-      .click();
+    // The hub's "builds" cards link down to every child page.
+    const builds = page.locator("#builds");
+    for (const child of [
+      "ai-agent-development",
+      "ai-chatbot-development",
+      "ai-receptionist-for-small-business",
+      "business-process-automation-services",
+      "n8n-automation-agency",
+    ]) {
+      await expect(builds.locator(`a[href="/ai-automation-agency/${child}"]`)).toHaveCount(1);
+    }
+    await builds.getByRole("link", { name: "n8n automation agency", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${PATH}$`));
   });
 

@@ -144,6 +144,22 @@
   background: var(--color-lime-soft);
 }
 
+.fix-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 48rem) {
+  .fix-label {
+    display: none;
+  }
+}
+
 .fix-arrow {
   width: 1.5rem;
   height: 1.5rem;

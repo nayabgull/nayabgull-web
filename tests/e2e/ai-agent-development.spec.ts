@@ -166,7 +166,7 @@ test.describe("AI agent development page", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(PATH);
-    const steps = page.locator("#process .stepper-step");
+    const steps = page.locator("#process .lit-step");
     await expect(steps).toHaveCount(5);
     const desktop = await steps.evaluateAll((items) =>
       items.map((item) => Math.round(item.getBoundingClientRect().top)),
