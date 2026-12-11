@@ -9,7 +9,7 @@ test.describe("n8n automation agency page", () => {
   }) => {
     await page.goto(PATH);
     const hero = page.locator("section", { has: page.locator("h1") });
-    await expect(page.locator("h1")).toContainText("n8n automation agency");
+    await expect(page.locator("h1")).toContainText("n8n Automation Agency That Connects Your Apps");
 
     const form = hero.getByRole("form", { name: "Get a free demo" });
     await expect(form).toBeVisible();
@@ -27,14 +27,19 @@ test.describe("n8n automation agency page", () => {
     await expect(form).toBeInViewport();
   });
 
-  test("closing section: a second demo form and the call button", async ({ page }) => {
+  test("closing CtaCard: free demo goes to the hero form, a contact link, one form on the page", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     const closing = page.locator("#quote");
-    const form = closing.getByRole("form", { name: "Request your custom demo" });
-    await expect(form.getByLabel("What you need")).toHaveValue("ai-automation");
-    await expect(form.locator('input[name="type"]')).toHaveValue("demo");
-    await expect(closing.getByRole("link", { name: "Book a free call" })).toBeVisible();
-    await expect(page.getByRole("form")).toHaveCount(2);
+    await expect(closing.getByRole("link", { name: "Or contact us" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
+    await expect(page.getByRole("form")).toHaveCount(1);
+    await closing.getByRole("link", { name: "Get a free demo" }).click();
+    await expect(page).toHaveURL(/#hero-quote$/);
+    await expect(page.getByRole("form", { name: "Get a free demo" })).toBeInViewport();
   });
 
   test("comparison: n8n, Make and Zapier side by side, no sideways scroll on a phone", async ({
@@ -65,10 +70,18 @@ test.describe("n8n automation agency page", () => {
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await crumbs.getByRole("link", { name: "AI automation agency" }).click();
     await expect(page).toHaveURL(/\/ai-automation-agency$/);
-    await page
-      .locator("#related")
-      .getByRole("link", { name: "n8n automation agency", exact: true })
-      .click();
+    // The hub's "builds" cards link down to every child page.
+    const builds = page.locator("#builds");
+    for (const child of [
+      "ai-agent-development",
+      "ai-chatbot-development",
+      "ai-receptionist-for-small-business",
+      "business-process-automation-services",
+      "n8n-automation-agency",
+    ]) {
+      await expect(builds.locator(`a[href="/ai-automation-agency/${child}"]`)).toHaveCount(1);
+    }
+    await builds.getByRole("link", { name: "n8n automation agency", exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${PATH}$`));
   });
 

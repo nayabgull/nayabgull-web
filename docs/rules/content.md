@@ -8,7 +8,8 @@ Rules marked **[CI]** are checked by `pnpm audit:content` and by the Payload pub
 - Reader: US small-business owner, founder, attorney, dentist, agency owner. Busy, not technical.
 - Voice: confident, warm, direct, specific. Sounds like Nayab talking to a client on a call.
 - **American English** spelling and conventions (`optimize`, `color`), US dollar (`$2,500`), US dates (`October 23, 2026`).
-- Second person ("you", "your business"). First person singular for Nayab's experience ("I built…"); "we" only where a team really worked.
+- Second person ("you", "your business").
+- Voice: "we/our" for the whole site (approved by Nayab 2026-12-02). Pages switch in stages: homepage and AI automation pages first; until a page is updated it may still use "I".
 - Explain technical terms the first time in plain words, or replace them with the outcome ("leads get a text in 60 seconds" instead of "webhook-triggered SMS workflow").
 
 ## 2. Readability (easy to read)

@@ -66,17 +66,37 @@ for (const content of PAGES) {
       });
     }
 
-    test("ends with the quote form section and a Book a free call button", async ({ page }) => {
-      await page.goto(content.path);
-      const closing = page.locator("main > section").last();
-      await expect(closing).toHaveAttribute("id", "quote");
-      await expect(closing.getByRole("form")).toBeVisible();
-      await expect(closing.locator('input[name="source"]')).toHaveValue(content.path);
-      await expect(closing.getByRole("link", { name: "Book a free call" })).toHaveAttribute(
-        "href",
-        STRATEGY_CALL_URL,
-      );
-    });
+    if (content.ctaCard) {
+      const card = content.ctaCard;
+      test("ends with the closing CtaCard and its primary button", async ({ page }) => {
+        await page.goto(content.path);
+        const closing = page.locator("main > section").last();
+        await expect(closing).toHaveAttribute("id", "quote");
+        await expect(closing.getByRole("heading", { level: 2, name: card.heading })).toBeVisible();
+        await expect(closing.getByRole("link", { name: card.button.label })).toHaveAttribute(
+          "href",
+          card.button.href,
+        );
+        await expect(closing.getByRole("link", { name: card.link.label })).toHaveAttribute(
+          "href",
+          card.link.href,
+        );
+        // The button goes to the hero quote form, which exists on the page.
+        await expect(page.locator(card.button.href)).toHaveCount(1);
+      });
+    } else {
+      test("ends with the quote form section and a Book a free call button", async ({ page }) => {
+        await page.goto(content.path);
+        const closing = page.locator("main > section").last();
+        await expect(closing).toHaveAttribute("id", "quote");
+        await expect(closing.getByRole("form")).toBeVisible();
+        await expect(closing.locator('input[name="source"]')).toHaveValue(content.path);
+        await expect(closing.getByRole("link", { name: "Book a free call" })).toHaveAttribute(
+          "href",
+          STRATEGY_CALL_URL,
+        );
+      });
+    }
 
     test(`hero ${content.hero.form ? "has" : "has no"} quote form card`, async ({ page }) => {
       await page.goto(content.path);

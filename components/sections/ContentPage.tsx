@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/seo/JsonLd.tsx";
-import { home } from "@/content/home.ts";
+import { DIRECT_BENEFIT, home } from "@/content/home.ts";
 import type { Block, PageContent } from "@/content/pages/types.ts";
+import { WE_DIRECT_BENEFIT } from "@/content/voice.ts";
 import { pageJsonLd } from "@/lib/seo/page-jsonld.ts";
 
 import { About } from "./About.tsx";
@@ -17,11 +18,23 @@ import { StepperSection } from "./blocks/StepperSection.tsx";
 import { TableSection } from "./blocks/TableSection.tsx";
 import { TwoWaySection } from "./blocks/TwoWaySection.tsx";
 import { UseCasesSection } from "./blocks/UseCasesSection.tsx";
+import { CtaCard } from "./CtaCard.tsx";
+import "./refresh.css";
 import { Faq } from "./Faq.tsx";
 import { LeadFlow } from "./LeadFlow.tsx";
 import { PageHero } from "./PageHero.tsx";
 import { Process } from "./Process.tsx";
 import { QuoteSection } from "./QuoteSection.tsx";
+import { BeforeAfterDemoSection } from "./refresh/BeforeAfterDemo.tsx";
+import { BuildsSection } from "./refresh/BuildsSection.tsx";
+import { ChatDemoSection } from "./refresh/ChatDemo.tsx";
+import { DemoLineSection } from "./refresh/DemoLine.tsx";
+import { FixFlowSection } from "./refresh/FixFlowSection.tsx";
+import { IconCardsSection } from "./refresh/IconCards.tsx";
+import { LitStepsSection } from "./refresh/LitSteps.tsx";
+import { ProcessTrackSection } from "./refresh/ProcessTrack.tsx";
+import { ProofSlot } from "./refresh/ProofSlot.tsx";
+import { WorkflowDemoSection } from "./refresh/WorkflowDemo.tsx";
 
 function BlockSection({ block }: { block: Block }) {
   switch (block.kind) {
@@ -57,28 +70,60 @@ function BlockSection({ block }: { block: Block }) {
       return <StepperSection block={block} />;
     case "two-way":
       return <TwoWaySection block={block} />;
+    case "icon-cards":
+      return <IconCardsSection block={block} />;
+    case "fix-flow":
+      return <FixFlowSection block={block} />;
+    case "builds":
+      return <BuildsSection block={block} />;
+    case "lit-steps":
+      return <LitStepsSection block={block} />;
+    case "chat-demo":
+      return <ChatDemoSection block={block} />;
+    case "before-after-demo":
+      return <BeforeAfterDemoSection block={block} />;
+    case "process-track":
+      return <ProcessTrackSection block={block} />;
+    case "demo-line":
+      return <DemoLineSection block={block} />;
+    case "workflow-demo":
+      return <WorkflowDemoSection block={block} />;
+    case "slot":
+      return <ProofSlot slot={block} />;
   }
 }
 
 /**
  * Every launch page except the homepage and /contact: hero, content blocks, FAQ, then the quote
- * form section with "Book a free call" that closes every page.
+ * form section with "Book a free call" that closes the page, or the CtaCard on refreshed pages.
  */
 export function ContentPage({ content }: { content: PageContent }) {
-  return (
+  const sections = (
     <>
-      <JsonLd data={pageJsonLd(content)} />
-      <PageHero content={content} />
       {content.blocks.map((block) => (
         <BlockSection key={block.id} block={block} />
       ))}
       {content.faq ? <Faq faq={content.faq} /> : null}
-      <QuoteSection
-        quote={{ ...home.quote, ...content.closing }}
-        source={content.path}
-        request={content.request}
-        band={content.closing?.band}
-      />
+    </>
+  );
+  return (
+    <>
+      <JsonLd data={pageJsonLd(content)} />
+      <PageHero content={content} />
+      {content.tones ? <div className="section-tones">{sections}</div> : sections}
+      {content.ctaCard ? (
+        <CtaCard
+          card={content.ctaCard}
+          note={content.voice === "we" ? WE_DIRECT_BENEFIT : DIRECT_BENEFIT}
+        />
+      ) : (
+        <QuoteSection
+          quote={{ ...home.quote, ...content.closing }}
+          source={content.path}
+          request={content.request}
+          band={content.closing?.band}
+        />
+      )}
     </>
   );
 }

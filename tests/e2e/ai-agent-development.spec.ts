@@ -27,15 +27,19 @@ test.describe("AI agent development page", () => {
     await expect(form).toBeInViewport();
   });
 
-  test("closing section: a second demo form and the call button", async ({ page }) => {
+  test("closing CtaCard: free demo goes to the hero form, a contact link, one form on the page", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     const closing = page.locator("#quote");
-    const form = closing.getByRole("form", { name: "Request your custom demo" });
-    await expect(form.getByLabel("What you need")).toHaveValue("ai-agent");
-    await expect(form.locator('input[name="type"]')).toHaveValue("demo");
-    await expect(form.getByRole("button", { name: "Get my free demo" })).toBeVisible();
-    await expect(page.getByRole("form")).toHaveCount(2);
-    await expect(page.getByRole("button", { name: "Get my free quote" })).toHaveCount(0);
+    await expect(closing.getByRole("link", { name: "Or contact us" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
+    await expect(page.getByRole("form")).toHaveCount(1);
+    await closing.getByRole("link", { name: "Get a free demo" }).click();
+    await expect(page).toHaveURL(/#hero-quote$/);
+    await expect(page.getByRole("form", { name: "Get a free demo" })).toBeInViewport();
   });
 
   test("the server rejects a bad phone number and keeps the demo request", async ({ page }) => {
@@ -55,49 +59,29 @@ test.describe("AI agent development page", () => {
     await expect(form.locator('input[name="type"]')).toHaveValue("demo");
   });
 
-  test("agent flow: one step open at a time, by click and by arrow key", async ({ page }) => {
-    await page.goto(PATH);
-    const flow = page.getByRole("group", { name: "How does an AI agent work, step by step?" });
-    const panels = flow.locator(".agent-panel");
-    const radios = flow.getByRole("radio");
-    await expect(radios).toHaveCount(5);
-    await expect(panels.nth(0)).toBeVisible();
-    await expect(panels.nth(0)).toContainText("Something happens");
-    for (const index of [1, 2, 3, 4]) await expect(panels.nth(index)).toBeHidden();
-
-    await flow.locator("label", { hasText: "Uses your tools" }).click();
-    await expect(radios.nth(2)).toBeChecked();
-    await expect(panels.nth(2)).toBeVisible();
-    await expect(panels.nth(2)).toContainText("tool calling");
-    await expect(panels.nth(0)).toBeHidden();
-
-    await radios.nth(2).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(radios.nth(3)).toBeChecked();
-    await expect(panels.nth(3)).toBeVisible();
-    await page.keyboard.press("ArrowRight");
-    await expect(panels.nth(4)).toContainText("hands off to a human");
-    await expect(panels.locator("visible=true")).toHaveCount(1);
-  });
-
-  test("agent flow works with JavaScript off and stays still with reduced motion", async ({
+  test("process: five steps in one section that light up in turn, still with reduced motion", async ({
     browser,
   }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "reduce" });
+    const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(PATH);
-    const flow = page.getByRole("group", { name: "How does an AI agent work, step by step?" });
-    await flow.locator("label", { hasText: "Acts" }).click();
-    const panel = flow.locator(".agent-panel").nth(3);
-    await expect(panel).toBeVisible();
-    const moving = await flow.evaluate(
-      (element) =>
-        [...element.querySelectorAll("*")].filter((node) => {
-          const style = getComputedStyle(node);
-          return style.animationName !== "none" || style.transitionDuration !== "0s";
-        }).length,
+    const process = page.locator("#process");
+    await expect(
+      process.getByRole("heading", {
+        level: 2,
+        name: "Our AI Agent Development Process, Step by Step",
+      }),
+    ).toBeVisible();
+    await expect(process.getByRole("listitem")).toHaveCount(5);
+    await process.scrollIntoViewIfNeeded();
+    const moving = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("#process *, #why *")].filter(
+          (node) => getComputedStyle(node).animationName !== "none",
+        ).length,
     );
     expect(moving).toBe(0);
+    await expect(page.locator("#why .chat-line").first()).toBeVisible();
     await context.close();
   });
 
@@ -182,7 +166,7 @@ test.describe("AI agent development page", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(PATH);
-    const steps = page.locator("#process .stepper-step");
+    const steps = page.locator("#process .lit-step");
     await expect(steps).toHaveCount(5);
     const desktop = await steps.evaluateAll((items) =>
       items.map((item) => Math.round(item.getBoundingClientRect().top)),

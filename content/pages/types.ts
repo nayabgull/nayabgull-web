@@ -15,7 +15,8 @@ export interface LinkSpan {
 export type Rich = string | readonly (string | LinkSpan)[];
 
 export interface PageHero {
-  eyebrow: string;
+  /** Small label above the H1. Pages in the "we" voice (AI automation) leave it out. */
+  eyebrow?: string;
   headline: { before: string; highlight: string; after: string };
   lede: string;
   /** Only confirmed facts. Rendered as one line above the CTAs. */
@@ -291,8 +292,167 @@ export interface CallFlowBlock extends BlockBase {
   footer: string;
 }
 
+/** A replaceable picture: a real screenshot from Payload Media takes the place of the drawn visual. */
+export interface MediaImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+export interface IconCard {
+  title: string;
+  text: Rich;
+  icon: IconName;
+  /** One of our tools: its small drawn icon replaces `icon` (components/ui/tool-icons.tsx). */
+  tool?: ToolName;
+  /** The whole card becomes a link to this page; the label is the visible, descriptive anchor. */
+  link?: Link;
+}
+
+/** Cards with an icon tile, a border and a hover lift (components/sections/refresh/IconCards.tsx). */
+export interface IconCardsBlock extends BlockBase {
+  kind: "icon-cards";
+  columns: 2 | 3 | 4 | 5;
+  items: readonly IconCard[];
+  /** The cards glow in turn while the section is on screen (a light animation). */
+  lit?: boolean;
+  outro?: Rich;
+}
+
+/** Problem → AI step → result, one row per problem. The rows light up in turn. */
+export interface FixFlowBlock extends BlockBase {
+  kind: "fix-flow";
+  labels: { problem: string; step: string; result: string };
+  rows: readonly { problem: string; step: string; result: string; icon: IconName }[];
+  outro: string;
+}
+
+/**
+ * "What we build": linked icon cards, the integration hub (our tools around the business) and the
+ * steps of a build, which light up in turn.
+ */
+export interface BuildsBlock extends BlockBase {
+  kind: "builds";
+  items: readonly IconCard[];
+  hub: {
+    /** Center of the circle, for example "Your business". */
+    center: string;
+    /** Only tools we really use (G7). Shown as small monochrome labels. */
+    tools: readonly string[];
+    /** One visible sentence that names the tools (the drawing itself is decorative). */
+    caption: string;
+    media?: MediaImage;
+  };
+  stepsHeading: string;
+  steps: readonly { title: string; when: string; text: string }[];
+}
+
+/**
+ * One task, two ways: a lane of manual steps where the lead waits at every handoff, and a lane of
+ * automated steps that run in a flash. Both lanes loop together (refresh.css, ".ba-*"). The picture
+ * is decorative; the caption and the text around it say the same thing.
+ */
+export interface BeforeAfterDemoBlock extends BlockBase {
+  kind: "before-after-demo";
+  manual: { label: string; steps: readonly { label: string; icon: IconName }[]; end: string };
+  automated: { label: string; steps: readonly { label: string; icon: IconName }[]; end: string };
+  caption: string;
+}
+
+/**
+ * Process as a track: the steps are cards joined by a line that fills while a call travels along
+ * it, a row on wide screens and a column on phones. Tool chips (our tools, text plus a small
+ * drawn icon) sit under it. HTML and CSS only (refresh.css, ".pt-*").
+ */
+export interface ProcessTrackBlock extends BlockBase {
+  kind: "process-track";
+  steps: readonly { title: string; text: string; icon: IconName }[];
+  /** Only tools we really use: n8n, Make, Zapier, GoHighLevel, Vapi, OpenAI. */
+  toolsHeading: string;
+  tools: readonly { tool: ToolName; text: string }[];
+  outro?: string;
+}
+
+export type ToolName = "n8n" | "Make" | "Zapier" | "GoHighLevel" | "Vapi" | "OpenAI";
+
+/**
+ * Demo section: "Call the demo line" (a tel: link, shown only when DEMO_LINE_PHONE in
+ * content/demo-line.ts is set) and "Request a custom demo" (a link to the hero form).
+ */
+export interface DemoLineBlock extends BlockBase {
+  kind: "demo-line";
+  paragraphs: readonly string[];
+  callLabel: string;
+  requestLabel: string;
+}
+
+/**
+ * Placeholder for real proof from the CMS: reviews (Reviews collection) or case studies
+ * (CaseStudyGrid), filtered by `category`. Renders nothing until those land. Never put dummy
+ * reviews or case studies in page content.
+ */
+export interface SlotBlock {
+  kind: "slot";
+  id: string;
+  source: "reviews" | "case-studies";
+  category: string;
+  /** Section header of the case study grid. Defaults to "Proof" and "Case studies". */
+  eyebrow?: string;
+  heading?: string;
+}
+
+/**
+ * Short text beside a picture of one lead moving through a workflow: each step lights up in turn
+ * and a line fills from one step to the next. The picture is decorative; `diagramLabel` names it.
+ */
+export interface WorkflowDemoBlock extends BlockBase {
+  kind: "workflow-demo";
+  paragraphs: readonly Rich[];
+  diagramLabel: string;
+  /** The steps the lead passes, in order. The label may name one of our tools. */
+  nodes: readonly { label: string; caption: string; icon: IconName }[];
+  /** Visible line under the picture. */
+  caption: string;
+}
+
+/** Numbered steps with icons that light up in turn (a row on wide screens, a column on phones). */
+export interface LitStepsBlock extends BlockBase {
+  kind: "lit-steps";
+  steps: readonly { title: string; text: string; icon: IconName }[];
+  outro?: string;
+}
+
+/**
+ * Icon cards beside a small animated chat: the messages appear in turn, then the events (lead
+ * saved, call booked). The chat is a picture; `demo.caption` says what it shows.
+ */
+export interface ChatDemoBlock extends BlockBase {
+  kind: "chat-demo";
+  items: readonly IconCard[];
+  demo: {
+    caption: string;
+    /** Who the chat is with, shown in the panel header, for example "Website chat". */
+    channel: string;
+    messages: readonly { from: "customer" | "agent"; text: string }[];
+    events: readonly { icon: IconName; text: string }[];
+    media?: MediaImage;
+  };
+  outro?: Rich;
+}
+
 export type Block =
   | CallFlowBlock
+  | LitStepsBlock
+  | ChatDemoBlock
+  | IconCardsBlock
+  | FixFlowBlock
+  | BuildsBlock
+  | SlotBlock
+  | ProcessTrackBlock
+  | BeforeAfterDemoBlock
+  | DemoLineBlock
+  | WorkflowDemoBlock
   | ProseBlock
   | CardsBlock
   | StepsBlock
@@ -350,6 +510,29 @@ export interface PageContent {
   person?: boolean;
   /** Legal pages only: `noindex, follow`, left out of the sitemap. */
   noindex?: boolean;
+  /**
+   * "we": the page speaks as "we/our" (content.md §1, approved by Nayab 2026-12-02). The hero then
+   * skips the "I run a small web development agency" line, and the page repeats WE_DIRECT_BENEFIT
+   * (content/voice.ts) instead of DIRECT_BENEFIT. Pages switch in stages; without it a page uses "I".
+   */
+  voice?: "we";
+  /** Alternate section backgrounds (brand blue and soft green) so sections read as separate. */
+  tones?: boolean;
+  /**
+   * Closing call-to-action card (components/sections/CtaCard.tsx). It replaces the closing quote
+   * form section; the hero form stays.
+   */
+  ctaCard?: CtaCardContent;
+}
+
+export interface CtaCardContent {
+  heading: string;
+  /** One short gray line, two lines at most on a phone. */
+  text: string;
+  /** The page's primary CTA again (content.md §5). */
+  button: Link;
+  /** Small text link next to the button. */
+  link: Link;
 }
 
 /** Every "starts at" price on a page, in page order (also feeds the Offer JSON-LD). */

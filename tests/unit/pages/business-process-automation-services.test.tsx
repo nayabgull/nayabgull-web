@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { UseCasesSection } from "@/components/sections/blocks/UseCasesSection.tsx";
 import { ContentPage } from "@/components/sections/ContentPage.tsx";
+import { BeforeAfterDemoSection } from "@/components/sections/refresh/BeforeAfterDemo.tsx";
+import { IconCardsSection } from "@/components/sections/refresh/IconCards.tsx";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs.tsx";
 import { aiAutomationAgency } from "@/content/pages/ai-automation-agency.ts";
 import { businessProcessAutomationServices as content } from "@/content/pages/business-process-automation-services.ts";
@@ -65,12 +67,12 @@ const EXACT_FAQ = [
   {
     question: "Who owns the accounts and the work?",
     answer:
-      "My clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service. I build everything inside those accounts: the workflows, the code and the full setup. At launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+      "Our clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service. We build everything inside those accounts: the workflows, the code and the full setup. At launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
   },
   {
     question: "Do you work in US time zones?",
     answer:
-      "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+      "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
   },
 ];
 
@@ -128,8 +130,20 @@ describe("Business process automation services page", () => {
     expect(covered / Object.keys(ENTITIES).length).toBeGreaterThanOrEqual(0.7);
   });
 
-  it("speaks as I only, never we", () => {
-    expect(page.bodyText).not.toMatch(/\b(we|we're|we'll|our|ours|let's)\b/i);
+  it('speaks as "we" with a new hero line, no eyebrow and a closing CtaCard', () => {
+    expect(content.voice).toBe("we");
+    expect(content.hero.eyebrow).toBeUndefined();
+    expect(page.bodyText).not.toContain("I run a small web development agency");
+    expect(content.hero.lede).toBe(
+      "Our business process automation services take the daily busywork off your plate, so your staff stops repeating the same clicks.",
+    );
+    expect(page.bodyText).toMatch(/\b(we|our)\b/i);
+    const answers = (content.faq?.items ?? []).map((item) => item.answer).join(" ");
+    expect(answers).not.toMatch(/\b(I|my|me)\b/);
+    expect(content.ctaCard?.button).toEqual({ label: "Get a free demo", href: "#hero-quote" });
+    expect(content.ctaCard?.link).toEqual({ label: "Or contact us", href: "/contact" });
+    expect(content.closing).toBeUndefined();
+    expect(block("slot")).toMatchObject({ source: "case-studies", category: "automation" });
   });
 
   it("shows Nayab's two FAQ answers word for word, at least six questions, all in the schema", () => {
@@ -168,8 +182,7 @@ describe("Business process automation services page", () => {
   });
 
   it("invents no proof and no time savings: no case study, no percentages, no timelines", () => {
-    const proof = content.blocks.find((candidate) => candidate.id === "proof");
-    expect(JSON.stringify(proof)).toContain("no approved process automation case study");
+    expect(JSON.stringify(content)).not.toContain("no approved");
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent|x)\b/i);
     expect(JSON.stringify(content)).not.toMatch(/\b\d+\s?(hours?|days?|weeks?)\b/i);
   });
@@ -237,9 +250,43 @@ describe("before and after table", () => {
 });
 
 describe("process", () => {
-  it("has four steps and no timeline until Nayab confirms one", () => {
-    const stepper = block("stepper");
-    expect(stepper.steps).toHaveLength(4);
-    expect(JSON.stringify(stepper.steps)).not.toMatch(/\d/);
+  it("has four lit steps and no timeline until Nayab confirms one", () => {
+    const steps = block("lit-steps");
+    expect(steps.steps).toHaveLength(4);
+    expect(JSON.stringify(steps.steps)).not.toMatch(/\d/);
+  });
+});
+
+describe("before and after animation", () => {
+  const demo = block("before-after-demo");
+
+  it("runs one lead by hand (copy and paste) and automated, as a decorative picture", () => {
+    expect(demo.manual.steps.map((step) => step.label)).toEqual([
+      "A lead fills the form",
+      "Someone copies the details",
+      "Pastes them into the CRM",
+      "Texts the lead later",
+    ]);
+    expect(demo.automated.steps).toHaveLength(3);
+    const { container } = render(<BeforeAfterDemoSection block={demo} />);
+    expect(container.querySelector('.ba[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelectorAll(".ba-manual .ba-step")).toHaveLength(5);
+    expect(container.querySelectorAll(".ba-auto .ba-step")).toHaveLength(4);
+    expect(screen.getByText(demo.caption)).toBeInTheDocument();
+  });
+
+  it("shows the four tool cards with drawn icons and no logo images", () => {
+    const tools = content.blocks.find((candidate) => candidate.id === "tools");
+    if (tools?.kind !== "icon-cards") throw new Error("No tools block.");
+    expect(tools.items.map((item) => item.tool)).toEqual([
+      "n8n",
+      "Make",
+      "Zapier",
+      "GoHighLevel",
+      undefined,
+    ]);
+    const { container } = render(<IconCardsSection block={tools} />);
+    expect(container.querySelectorAll("svg[aria-hidden]").length).toBeGreaterThanOrEqual(5);
+    expect(container.querySelectorAll("img")).toHaveLength(0);
   });
 });

@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs.tsx";
 import { aiAutomationAgency } from "@/content/pages/ai-automation-agency.ts";
 import { n8nAutomationAgency as content } from "@/content/pages/n8n-automation-agency.ts";
 import type { Block } from "@/content/pages/types.ts";
-import { pagePrices } from "@/content/pages/types.ts";
+import { headlineText, pagePrices } from "@/content/pages/types.ts";
 import { readability, words } from "@/lib/content/readability.ts";
 import { keywordFor } from "@/lib/seo/keywords.ts";
 import { pageJsonLd } from "@/lib/seo/page-jsonld.ts";
@@ -95,9 +95,19 @@ describe("n8n automation agency page", () => {
     expect(missing).toEqual([]);
   });
 
-  it("speaks as one person: no we, our or us outside quotes", () => {
-    expect(page.bodyText).not.toMatch(/\b(we|we're|we'll|we've|our|ours|let's)\b/i);
-    expect(page.bodyText).not.toMatch(/\bus\b/);
+  it('speaks as "we" and drops the hero identity line and eyebrow', () => {
+    expect(content.voice).toBe("we");
+    expect(content.hero.eyebrow).toBeUndefined();
+    expect(page.bodyText).not.toContain("I run a small web development agency");
+    expect(content.hero.lede).toMatch(/^We build n8n workflows/);
+    expect(page.bodyText).toMatch(/\b(we|our)\b/i);
+  });
+
+  it("keeps the H1 keyword and the new H1 wording", () => {
+    expect(headlineText(content)).toBe("An n8n Automation Agency That Connects Your Apps");
+    expect(
+      page.headings.filter((heading) => heading.level === 1).map((heading) => heading.text),
+    ).toEqual(["An n8n Automation Agency That Connects Your Apps"]);
   });
 
   it("has the six FAQ topics the brief asks for", () => {
@@ -114,9 +124,9 @@ describe("n8n automation agency page", () => {
   it("renders Nayab's confirmed ownership and time-zone answers word for word, also in FAQPage", () => {
     const confirmed = {
       "Who owns the accounts and the work?":
-        "My clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service. I build everything inside those accounts: the workflows, the code and the full setup. At launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+        "Our clients do. In most projects, the client buys the tools in their own name, such as n8n, a CRM or a phone service. We build everything inside those accounts: the workflows, the code and the full setup. At launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
       "Do you work in US time zones?":
-        "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+        "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
     };
     const faqPage = pageJsonLd(content)["@graph"].find((node) => node["@type"] === "FAQPage");
     const entities = (faqPage?.mainEntity ?? []) as {
@@ -153,9 +163,15 @@ describe("n8n automation agency page", () => {
     expect(JSON.stringify(graph)).not.toMatch(/"(price|minPrice|Offer)"/);
   });
 
+  it("fills the case study slot from the automation category and shows no dummy result", () => {
+    const slot = block("slot");
+    expect(slot).toMatchObject({ source: "case-studies", category: "automation" });
+    // Nothing is rendered in this static render: real studies come from the CMS (CaseStudyGrid).
+    expect(page.bodyText).not.toMatch(/SAMPLE/);
+  });
+
   it("invents no case study: the proof section says none is approved yet", () => {
-    const proof = content.blocks.find((candidate) => candidate.id === "proof");
-    expect(JSON.stringify(proof)).toContain("no approved n8n case study");
+    expect(JSON.stringify(content)).not.toContain("no approved");
     expect(JSON.stringify(content)).not.toMatch(/\b\d+(\.\d+)?\s?(%|percent|x)\b/i);
   });
 
@@ -211,5 +227,41 @@ describe("n8n vs Make vs Zapier table", () => {
       "Ease of use",
     ]);
     for (const row of compare.rows) expect(row.cells).toHaveLength(3);
+  });
+});
+
+describe("lead flow animation, process and closing", () => {
+  it("shows one lead moving form → n8n → CRM → email and text, as a decorative picture", () => {
+    const demo = block("workflow-demo");
+    expect(demo.nodes.map((node) => node.label)).toEqual([
+      "Web form",
+      "n8n",
+      "CRM",
+      "Email and text",
+    ]);
+    expect(demo.heading).toBe("What is n8n automation, and why do businesses use it?");
+    expect(html).toContain('class="wf glass');
+    expect(html).toMatch(/<ol aria-hidden="true"[^>]*class="wf /);
+    expect(html).toContain(demo.caption);
+  });
+
+  it("lights up four process steps", () => {
+    expect(block("lit-steps").steps.map((step) => step.title)).toEqual([
+      "Free demo",
+      "Map the steps",
+      "Build and test",
+      "Launch and watch",
+    ]);
+  });
+
+  it("ends with the CtaCard: free demo to the hero form and a contact link, no closing form", () => {
+    expect(content.ctaCard).toEqual({
+      heading: "Want to see n8n handle one of your tasks?",
+      text: "Name one task you repeat each week, and we'll build a free demo around it.",
+      button: { label: "Get a free demo", href: "#hero-quote" },
+      link: { label: "Or contact us", href: "/contact" },
+    });
+    expect(content.closing).toBeUndefined();
+    expect(page.links.map((link) => link.href)).toContain("/contact");
   });
 });

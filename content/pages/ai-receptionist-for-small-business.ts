@@ -11,17 +11,25 @@ import type { PageContent } from "./types.ts";
  *
  * TODO(nayab): TIMELINE. Add how long each of the four process steps takes, and a total for the
  * "How long does setup take?" answer. No timeline is shown until you confirm it.
- * TODO(nayab): DEMO LINE. Add the demo phone number to the "demo" block after you test the demo.
- * Until then no phone number is published.
+ * TODO(nayab): DEMO LINE. Set DEMO_LINE_PHONE in content/demo-line.ts after you test the demo.
+ * Empty: the "Call the demo line" button is hidden and no phone number is published.
  * TODO(nayab): PRICING. No price is shown on purpose. Add a `prices` block (it also adds the Offer
  * to the Service JSON-LD) and the amount to APPROVED_PRICES in the page tests once you decide it.
  * TODO(nayab): CASE STUDY. No AI receptionist case study is approved yet (see the "proof" block).
+ * Refresh (approved by Nayab 2026-12-02 and 2026-12-10): "we" voice, no hero eyebrow, a new
+ * one-line hero, "5 Ways an AI Voice Agent Helps Your Business" instead of the tool list, five
+ * industry cards, a process track with tool chips, a demo section with a config-driven phone
+ * button and a closing CtaCard instead of the closing form. The GoHighLevel and AI agent
+ * links moved out of the page to keep the internal links within 3-8 (seo.md §4: Home, hub, five
+ * industries and contact).
  */
 export const aiReceptionistForSmallBusiness: PageContent = {
   path: "/ai-automation-agency/ai-receptionist-for-small-business",
   name: "AI receptionist",
   parent: { name: "AI automation agency", path: "/ai-automation-agency" },
-  updated: "2026-11-19",
+  updated: "2026-12-10",
+  voice: "we",
+  tones: true,
   meta: {
     title: "AI Receptionist for Small Business, 24/7 Calls | Nayab Gull",
     description:
@@ -32,15 +40,14 @@ export const aiReceptionistForSmallBusiness: PageContent = {
   request: { type: "demo", service: "ai-receptionist" },
 
   hero: {
-    eyebrow: "AI receptionist",
     headline: { before: "", highlight: "AI Receptionist for Small Business", after: "" },
-    lede: "My AI receptionist for small business answers every call in your company name, day and night. It books jobs on your calendar, flags emergencies and texts you a short summary of each call.",
+    lede: "Our AI receptionist for small business answers every call in your company name, day and night. It books jobs on your calendar, flags emergencies and texts you a short summary of each call.",
     proof: [],
     primaryCta: { label: "Get a free demo", href: "#hero-quote" },
     secondaryCta: CALL_CTA,
     form: {
       heading: "Get a free demo",
-      text: "Tell me how your calls work today. I reply within one business day.",
+      text: "Tell us how your calls work today. We reply within one business day.",
     },
   },
 
@@ -101,7 +108,7 @@ export const aiReceptionistForSmallBusiness: PageContent = {
       eyebrow: "What it handles",
       heading: "What your AI virtual receptionist handles",
       intro:
-        "A voice AI receptionist does six jobs for you. I set each one up around your hours, your services and your rules.",
+        "A voice AI receptionist does six jobs for you. We set each one up around your hours, your services and your rules.",
       layout: "cards",
       items: [
         {
@@ -143,8 +150,7 @@ export const aiReceptionistForSmallBusiness: PageContent = {
       id: "compare",
       eyebrow: "Compare",
       heading: "AI receptionist vs voicemail vs answering service vs human receptionist",
-      intro:
-        "An AI phone answering service is not right for every call. Here is an honest look, so you can pick what fits.",
+      intro: "An AI phone answering service is not right for every call. Here is an honest look.",
       rowLabel: "Question",
       columns: ["AI receptionist", "Voicemail", "Answering service", "Human receptionist"],
       rows: [
@@ -185,86 +191,97 @@ export const aiReceptionistForSmallBusiness: PageContent = {
           ],
         },
       ],
-      note: "Many owners keep their front desk and add an AI phone receptionist for nights, weekends and overflow. The two work well together.",
+      note: "Many owners keep their front desk and add an AI phone receptionist for nights, weekends and overflow.",
     },
     {
-      kind: "cards",
+      kind: "icon-cards",
       id: "who-its-for",
       eyebrow: "Who it's for",
       heading: "Who an AI receptionist for small business helps most",
       intro:
-        "An AI voice agent for small business helps wherever a missed call means a lost job. Here are three examples.",
-      columns: 3,
+        "An AI voice agent for small business helps wherever a missed call means a lost job. Here are five industries we know well.",
+      columns: 5,
+      lit: true,
       items: [
         {
-          title: "Home services: roofing, HVAC and plumbing",
-          text: "A pipe bursts at 11 PM, and the homeowner calls three plumbers. The first one to answer gets the job. Your AI picks up, gets the address and texts your on-call tech.",
+          title: "Law firms",
+          text: "After a Saturday crash, a caller needs a lawyer. The AI takes intake details and books a Monday consult. Legal advice stays with your lawyers.",
+          icon: "rules",
+          link: { label: "Law firm websites", href: "/industries/law-firm-website-design" },
+        },
+        {
+          title: "Dental and medical",
+          text: "The front desk is busy when line two rings. The AI books the cleaning and leaves a note. Medical advice stays with your team.",
+          icon: "shield",
+          link: {
+            label: "Dental and medical websites",
+            href: "/industries/dental-medical-website-design",
+          },
+        },
+        {
+          title: "Real estate",
+          text: "A buyer calls about a listing while you are at a showing. The AI takes their details and books a viewing.",
+          icon: "key",
+          link: {
+            label: "Real estate websites",
+            href: "/industries/real-estate-website-design",
+          },
+        },
+        {
+          title: "Roofing and HVAC",
+          text: "At 11 PM the AC fails, and the owner calls three companies. The first to answer wins. Your AI gets the address and texts your on-call tech.",
+          icon: "wrench",
           link: {
             label: "Roofing and HVAC websites",
             href: "/industries/roofing-hvac-website-design",
           },
         },
         {
-          title: "Dental and medical clinics",
-          text: "Your front desk is checking in a patient when the second line rings. The AI answers, books a cleaning in an open slot and leaves a note for staff. Medical advice stays with your team.",
-        },
-        {
-          title: "Law firms",
-          text: "Someone calls on a Saturday after a car crash. The AI asks your intake questions, gets a callback number and books a consult for Monday. Legal advice stays with your lawyers.",
+          title: "Contractors",
+          text: "You are on a job site with both hands busy. The AI answers, notes the project and books an estimate visit.",
+          icon: "sheet",
+          link: { label: "Contractor websites", href: "/industries/contractor-website-design" },
         },
       ],
     },
     {
-      kind: "features",
-      id: "build",
-      eyebrow: "How I build it",
-      heading: "How I build your AI voice agent",
-      intro:
-        "My AI voice agent services start with your calls, not the tech. You do not need to learn any of these tools.",
-      layout: "cards",
+      kind: "icon-cards",
+      id: "benefits",
+      eyebrow: "Benefits",
+      heading: "5 Ways an AI Voice Agent Helps Your Business",
+      intro: "Our AI voice agent services come down to five clear benefits.",
+      columns: 5,
       items: [
         {
-          title: "Vapi",
-          text: "The voice platform that runs the call. It listens, speaks and talks to your other tools in real time.",
-          icon: "spark",
-        },
-        {
-          title: "A language model such as GPT",
-          text: "This is the brain that understands the caller. I give it your services, your approved answers and clear limits.",
-          icon: "chip",
-        },
-        {
-          title: "Your phone number",
-          text: "Keep the number your customers know. You forward calls to the AI at the times you choose.",
+          title: "Every call answered, 24/7",
+          text: "Calls get picked up on the first ring, at 2 PM or 2 AM, on weekends and on holidays.",
           icon: "phone",
         },
         {
-          title: "Your calendar",
-          text: "Google Calendar or the booking tool you use now, so jobs land in the right slot.",
+          title: "No lost jobs from missed calls",
+          text: "A caller who reaches voicemail may dial the next company. The AI keeps that job with you.",
+          icon: "target",
+        },
+        {
+          title: "Caller details saved to your CRM",
+          text: "Name, number, address and call notes land in your CRM, such as GoHighLevel or HubSpot.",
+          icon: "crm",
+        },
+        {
+          title: "Appointments booked in your calendar",
+          text: "While the caller is still on the line, the AI checks your open times and books the visit.",
           icon: "calendar",
         },
         {
-          title: "Your CRM",
-          text: [
-            "Every caller lands in your CRM, such as ",
-            { text: "GoHighLevel", href: "/gohighlevel-agency" },
-            " or HubSpot, with the call notes attached.",
-          ],
-          icon: "crm",
+          title: "Your staff is not interrupted",
+          text: "Your team keeps working. They get a short text summary instead of a ringing phone.",
+          icon: "person",
         },
-      ],
-      outro: [
-        "Want one agent for calls, chat and follow-ups? See my ",
-        {
-          text: "AI agent development services",
-          href: "/ai-automation-agency/ai-agent-development",
-        },
-        ".",
       ],
     },
     {
       // TODO(nayab): TIMELINE. Add the time each step takes once you confirm it.
-      kind: "stepper",
+      kind: "process-track",
       id: "process",
       eyebrow: "Process",
       heading: "From first call to launch in four steps",
@@ -272,38 +289,43 @@ export const aiReceptionistForSmallBusiness: PageContent = {
       steps: [
         {
           title: "Call review",
-          text: "I learn what callers ask, your hours and what counts as urgent. Then I write the call flow in plain English for you to approve.",
+          text: "We learn what callers ask, your hours and what counts as urgent. You approve the call flow in plain English.",
+          icon: "target",
         },
         {
           title: "Build and connect",
-          text: "I set up the voice, the prompts and the call rules in Vapi. Your phone number, calendar and CRM get connected next.",
+          text: "We set up the voice, the prompts and the call rules in Vapi. Your phone number, calendar and CRM get connected next.",
+          icon: "plug",
         },
         {
           title: "Test with real calls",
-          text: "I run test calls with hard cases, like angry callers and bad lines. You call it too and tell me what to change.",
+          text: "We test hard cases, like angry callers and bad lines. You call it too and tell us what to change.",
+          icon: "test",
         },
         {
           title: "Go live and fine-tune",
-          text: "You switch on call forwarding. I read the first calls, fix weak spots and keep making it better.",
+          text: "You switch on call forwarding. We read the first calls, fix weak spots and keep making it better.",
+          icon: "gauge",
         },
+      ],
+      toolsHeading: "Tools we connect for you",
+      tools: [
+        { tool: "Vapi", text: "Runs the call in real time." },
+        { tool: "OpenAI", text: "A language model, such as GPT." },
+        { tool: "GoHighLevel", text: "Keeps every caller and call note." },
       ],
     },
     {
-      // TODO(nayab): DEMO LINE. Put the demo number here after you test the demo. Never before.
-      kind: "features",
+      // TODO(nayab): DEMO LINE. Set DEMO_LINE_PHONE in content/demo-line.ts after you test the demo.
+      kind: "demo-line",
       id: "demo",
       eyebrow: "Demo",
-      heading: "Call the demo line",
-      layout: "cards",
+      heading: "Hear an AI receptionist before you decide",
       paragraphs: [
-        "The best test is to hear it yourself. Soon you can call a sample AI receptionist and try to trip it up.",
+        "The best test is to hear it yourself. Ask for a free demo built around your own calls.",
       ],
-      example: {
-        label: "Demo line",
-        paragraphs: [
-          "The number goes here once I finish testing. Until then, ask for a free demo built around your business.",
-        ],
-      },
+      callLabel: "Call the demo line",
+      requestLabel: "Request a custom demo",
     },
     {
       // TODO(nayab): PRICING. No price until you approve one; no Offer in the JSON-LD.
@@ -311,35 +333,30 @@ export const aiReceptionistForSmallBusiness: PageContent = {
       id: "pricing",
       eyebrow: "Pricing",
       heading: "Pricing for your AI receptionist service",
-      intro: "You see the full price before I start work. Your quote depends on four things.",
+      intro: "You see the full price before we start work. Your quote depends on four things.",
       layout: "checklist",
       items: [
         { text: "How many calls you get each month." },
         { text: "How many steps each call has." },
-        { text: "Which tools I connect, such as your calendar and CRM." },
+        { text: "Which tools we connect, such as your calendar and CRM." },
         { text: "Whether you want ongoing care after launch." },
       ],
       outro:
         "Tool fees, such as Vapi minutes and your phone number, go straight to those providers on your own accounts.",
     },
     {
-      // TODO(nayab): CASE STUDY. Replace the "Case study" card with a real, approved result.
+      // TODO(nayab): CASE STUDY. No case-study slot here: with it the page would pass 8 internal links in
+      // preview builds (SAMPLE card). Add one when a real case study exists.
       kind: "features",
       id: "proof",
       eyebrow: "Proof",
       heading: "Results from real projects",
       layout: "cards",
       paragraphs: [
-        "A voice agent is only as good as what it connects to. As a full-stack developer, I build those parts too: the website, the CRM and the links.",
+        "A voice agent is only as good as what it connects to. Our agency is led by Nayab Gull, a full-stack developer, so we build those parts too.",
       ],
-      example: {
-        label: "Case study",
-        paragraphs: [
-          "I have no approved AI receptionist case study to share yet, and I will not make one up. Ask for a demo, and judge it on your own calls.",
-        ],
-      },
       outro: [
-        "This page is one part of my ",
+        "This page is one part of our ",
         { text: "AI automation services", href: "/ai-automation-agency" },
         ", which cover calls, chat, CRM updates and follow-ups.",
       ],
@@ -358,7 +375,7 @@ export const aiReceptionistForSmallBusiness: PageContent = {
       {
         question: "What if it can't answer a question?",
         answer:
-          "Then it takes a message or transfers the call to you, based on your rules. I tell it not to guess, and I test that before launch. You see every one of these calls in your text summary.",
+          "Then it takes a message or transfers the call to you, based on your rules. We tell it not to guess, and we test that before launch. You see every one of these calls in your text summary.",
       },
       {
         question: "Is it legal to use AI on business calls?",
@@ -369,7 +386,7 @@ export const aiReceptionistForSmallBusiness: PageContent = {
         // TODO(nayab): TIMELINE. Add the usual setup time once you confirm it.
         question: "How long does setup take?",
         answer:
-          "It depends on your call types and the tools I connect. A simple after-hours line is faster than a full setup with booking and CRM updates. You get a clear timeline after a free call.",
+          "It depends on your call types and the tools we connect. A simple after-hours line is faster than a full setup with booking and CRM updates. You get a clear timeline after a free call.",
       },
       {
         question: "Is an AI answering service for small business worth it with few calls?",
@@ -380,25 +397,22 @@ export const aiReceptionistForSmallBusiness: PageContent = {
         // Approved answer, word for word. The blank line only splits it into two paragraphs.
         question: "Who owns the accounts and the work?",
         answer:
-          "My clients do. In most projects, the client buys the tools in their own name, such as Vapi, a phone number or a CRM. I build everything inside those accounts: the call flows, the prompts and the full setup.\n\nAt launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+          "Our clients do. In most projects, the client buys the tools in their own name, such as Vapi, a phone number or a CRM. We build everything inside those accounts: the call flows, the prompts and the full setup.\n\nAt launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
       },
       {
         // Approved answer, word for word.
         question: "Do you work in US time zones?",
         answer:
-          "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+          "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
       },
     ],
   },
 
-  closing: {
+  ctaCard: {
     heading: "Ready to stop missing calls?",
-    text: "Tell me how your calls work today and what you want the AI to handle. I will build a short demo around your business, so you can hear it before you decide.",
-    form: {
-      heading: "Request your free demo",
-      text: "No pressure and no obligation.",
-    },
-    band: true,
+    text: "Tell us how your calls work today, and we'll build a free demo around your business.",
+    button: { label: "Get a free demo", href: "#hero-quote" },
+    link: { label: "Or contact us", href: "/contact" },
   },
 
   service: {

@@ -24,14 +24,19 @@ test.describe("Business process automation services page", () => {
     await expect(form).toBeInViewport();
   });
 
-  test("closing band: a second demo form and the call button", async ({ page }) => {
+  test("closing CtaCard: free demo goes to the hero form, a contact link, one form on the page", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     const closing = page.locator("#quote");
-    const form = closing.getByRole("form", { name: "Request your free demo" });
-    await expect(form.getByLabel("What you need")).toHaveValue("ai-automation");
-    await expect(form.locator('input[name="type"]')).toHaveValue("demo");
-    await expect(closing.getByRole("link", { name: "Book a free call" })).toBeVisible();
-    await expect(page.getByRole("form")).toHaveCount(2);
+    await expect(closing.getByRole("link", { name: "Or contact us" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
+    await expect(page.getByRole("form")).toHaveCount(1);
+    await closing.getByRole("link", { name: "Get a free demo" }).click();
+    await expect(page).toHaveURL(/#hero-quote$/);
+    await expect(page.getByRole("form", { name: "Get a free demo" })).toBeInViewport();
   });
 
   test("six workflow cards, a before/after table that stacks on phones, four steps", async ({
@@ -44,7 +49,7 @@ test.describe("Business process automation services page", () => {
     const table = page.getByRole("table", { name: /Manual vs automated/ });
     await expect(table.getByRole("columnheader")).toHaveText(["Task", "Done by hand", "Automated"]);
     await expect(table.getByRole("rowheader")).toHaveCount(6);
-    await expect(page.locator("#process .stepper-step")).toHaveCount(4);
+    await expect(page.locator("#process .lit-step")).toHaveCount(4);
 
     await page.setViewportSize({ width: 320, height: 740 });
     const overflow = await page.evaluate(
@@ -57,7 +62,7 @@ test.describe("Business process automation services page", () => {
     await page.goto(PATH);
     const faq = page.locator("#faq");
     await faq.getByText("Who owns the accounts and the work?").click();
-    await expect(faq.getByText(/My clients do\. In most projects/)).toBeVisible();
+    await expect(faq.getByText(/Our clients do\. In most projects/)).toBeVisible();
     await faq.getByText("Do you work in US time zones?").click();
     await expect(faq.getByText(/9 AM to 3 PM Eastern Time/)).toBeVisible();
   });

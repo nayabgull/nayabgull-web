@@ -8,7 +8,7 @@ const AGENT_PATH = "/ai-automation-agency/ai-agent-development";
  * /ai-automation-agency/ai-chatbot-development (service page under the AI automation hub).
  * Primary keyword: "ai chatbot development services" (docs/seo/keyword-map.md, "AI chatbots" row).
  * Brief: content/briefs/ai-chatbot-development.md. One topic only: a chatbot on your website or
- * WhatsApp that answers questions and captures leads, and how I build it. The "ai agent" terms
+ * WhatsApp that answers questions and captures leads, and how we build it. The "ai agent" terms
  * belong to the AI agent page; this page only links to it.
  *
  * The demo forms preselect "AI automation": the lead form has no "AI chatbot" option yet (adding
@@ -19,12 +19,18 @@ const AGENT_PATH = "/ai-automation-agency/ai-agent-development";
  * TODO(nayab): PRICING. No price is shown and there is no Offer in the Service JSON-LD. Decide the
  * starting price, then add a `prices` block and the amount to APPROVED_PRICES in the page tests.
  * TODO(nayab): CASE STUDY. No chatbot case study is approved yet (see the "proof" section).
+ * Refresh (approved by Nayab 2026-12-02 and 2026-12-10): "we" voice, no hero eyebrow, a new
+ * one-line hero, use cases beside an animated chat demo, lit process steps, an empty reviews slot
+ * and a closing CtaCard instead of the closing form. The ownership and time-zone FAQ answers keep
+ * their confirmed facts, now in "we" wording.
  */
 export const aiChatbotDevelopment: PageContent = {
   path: "/ai-automation-agency/ai-chatbot-development",
   name: "AI chatbot development",
   parent: { name: "AI automation agency", path: "/ai-automation-agency" },
-  updated: "2026-11-19",
+  updated: "2026-12-10",
+  voice: "we",
+  tones: true,
   meta: {
     title: "AI Chatbot Development Services for Business | Nayab Gull",
     description:
@@ -35,11 +41,10 @@ export const aiChatbotDevelopment: PageContent = {
   request: { type: "demo", service: "ai-chatbot" },
 
   hero: {
-    eyebrow: "AI chatbots",
     headline: { before: "", highlight: "AI Chatbot Development Services", after: "" },
-    lede: "My AI chatbot development services give you a chatbot that answers your customers on your website and on WhatsApp. It knows your business, captures leads and books calls, even at night.",
+    lede: "Our AI chatbot development services give you a bot that knows your business, captures leads and books calls, even at night.",
     body: [
-      "Say a visitor asks a question at 10 PM. The bot replies in seconds, using your own prices, hours and services. If the visitor wants a quote, it asks for a name and phone number and saves the lead for you.",
+      "Say a visitor asks a question at 10 PM on your website or WhatsApp. The bot replies in seconds, using your own prices, hours and services. If the visitor wants a quote, it asks for a name and phone number and saves the lead for you.",
     ],
     callout: "Want to see a chatbot answer questions about your business?",
     proof: [],
@@ -47,7 +52,7 @@ export const aiChatbotDevelopment: PageContent = {
     secondaryCta: CALL_CTA,
     form: {
       heading: "Get a free demo",
-      text: "Tell me where your customers message you. I reply within one business day.",
+      text: "Tell us where your customers message you. We reply within one business day.",
     },
   },
 
@@ -93,18 +98,17 @@ export const aiChatbotDevelopment: PageContent = {
       ],
       note: [
         "Not sure which one fits? Read ",
-        { text: "how I build AI agents for business tasks", href: AGENT_PATH },
-        ", or ask me on a free call.",
+        { text: "how we build AI agents for business tasks", href: AGENT_PATH },
+        ", or ask us on a free call.",
       ],
     },
     {
-      kind: "features",
+      kind: "chat-demo",
       id: "use-cases",
       eyebrow: "Use cases",
       heading: "What can an AI chatbot do for your business?",
       intro:
-        "Most chatbots I build do one or more of these six jobs. You can start with one job and add more later.",
-      layout: "cards",
+        "Most chatbots we build do one or more of these six jobs. You can start with one job and add more later.",
       items: [
         {
           title: "Website FAQ bot",
@@ -141,6 +145,21 @@ export const aiChatbotDevelopment: PageContent = {
           icon: "person",
         },
       ],
+      demo: {
+        caption:
+          "An example chat: a visitor asks a question, the bot answers, saves the lead and books a call.",
+        channel: "Website chat",
+        messages: [
+          { from: "customer", text: "Do you offer free quotes?" },
+          { from: "agent", text: "Yes, quotes are free. May I take your name and phone number?" },
+          { from: "customer", text: "Sam Rivera. Can someone call me Tuesday morning?" },
+          { from: "agent", text: "Done. We will call you Tuesday at 10:00 AM." },
+        ],
+        events: [
+          { icon: "crm", text: "Lead saved in your CRM" },
+          { icon: "calendar", text: "Call booked: Tuesday, 10:00 AM" },
+        ],
+      },
       outro: "Each job runs on your own business info, so the answers stay correct.",
     },
     {
@@ -149,7 +168,7 @@ export const aiChatbotDevelopment: PageContent = {
       eyebrow: "Where it runs",
       heading: "Where can your chatbot talk to customers?",
       intro:
-        "Your customers already message you in a few places. I put one chatbot in each of them, with the same answers everywhere.",
+        "Your customers already message you in a few places. We put one chatbot in each of them, with the same answers everywhere.",
       layout: "cards",
       items: [
         {
@@ -159,7 +178,7 @@ export const aiChatbotDevelopment: PageContent = {
         },
         {
           title: "WhatsApp",
-          text: "I handle the WhatsApp Business API integration with Meta. The bot replies from your business number, and you can still jump in by hand.",
+          text: "We handle the WhatsApp Business API integration with Meta. The bot replies from your business number, and you can still jump in by hand.",
           icon: "chat",
         },
         {
@@ -175,13 +194,13 @@ export const aiChatbotDevelopment: PageContent = {
       eyebrow: "Your business info",
       heading: "How does the chatbot learn your business?",
       intro:
-        "The bot does not guess. It reads only the info you give it, and I check its answers before launch.",
+        "The bot does not guess. It reads only the info you give it, and we check its answers before launch.",
       layout: "checklist",
       paragraphs: [
-        "I use a large language model, such as OpenAI GPT through a ChatGPT API integration, or Claude. The model writes clear, friendly replies. Your own info keeps those replies true.",
-        "Think of it like training a new front desk hire. You hand over the handbook. I turn it into a knowledge base the bot can search in a split second.",
+        "We use a large language model, such as OpenAI GPT through a ChatGPT API integration, or Claude. The model writes clear, friendly replies. Your own info keeps those replies true.",
+        "Think of it like training a new front desk hire. You hand over the handbook. We turn it into a knowledge base the bot can search in a split second.",
       ],
-      listIntro: "What I load into your chatbot:",
+      listIntro: "What we load into your chatbot:",
       items: [
         { text: "The services you offer and what each one includes." },
         { text: "Prices or price ranges, only if you want them shared." },
@@ -191,31 +210,35 @@ export const aiChatbotDevelopment: PageContent = {
         { text: "Topics the bot must never answer, like legal or medical advice." },
       ],
       outro:
-        "When your info changes, I update the knowledge base, and the bot uses the new answers.",
+        "When your info changes, we update the knowledge base, and the bot uses the new answers.",
     },
     {
       // TODO(nayab): TIMELINE. Add how long each step takes once confirmed.
-      kind: "stepper",
+      kind: "lit-steps",
       id: "process",
       eyebrow: "Process",
-      heading: "How my AI chatbot development services work",
+      heading: "How our AI chatbot development services work",
       intro: "Four steps take you from a first call to a live chatbot.",
       steps: [
         {
           title: "Plan the bot",
-          text: "On a short call, you tell me where customers reach you and what they ask most. Then you pick the first jobs for the bot.",
+          text: "On a short call, you tell us where customers reach you and what they ask most. Then you pick the first jobs for the bot.",
+          icon: "target",
         },
         {
           title: "Build its knowledge",
-          text: "I gather your business info and write the bot's rules. You read the rules and change anything that does not sound like you.",
+          text: "We gather your business info and write the bot's rules. You read the rules and change anything that does not sound like you.",
+          icon: "database",
         },
         {
           title: "Connect and test",
-          text: "I connect the bot to your website, WhatsApp or CRM. Then I test it with real questions, odd ones and rude ones.",
+          text: "We connect the bot to your website, WhatsApp or CRM. Then we test it with real questions, odd ones and rude ones.",
+          icon: "plug",
         },
         {
           title: "Launch and improve",
-          text: "The bot goes live on your channels. After launch, I read the chats with you and fix weak answers.",
+          text: "The bot goes live on your channels. After launch, we read the chats with you and fix weak answers.",
+          icon: "gauge",
         },
       ],
     },
@@ -228,7 +251,7 @@ export const aiChatbotDevelopment: PageContent = {
       layout: "checklist",
       paragraphs: [
         "The price depends on how many jobs the bot does and where it runs. A website FAQ bot is the smallest build. A bot that books calls, checks orders and runs on WhatsApp takes more work.",
-        "After a free call, I send a written quote with a clear scope. You pay the tool providers yourself, for example the chatbot platform, AI usage and WhatsApp messages.",
+        "After a free call, we send a written quote with a clear scope. You pay the tool providers yourself, for example the chatbot platform, AI usage and WhatsApp messages.",
       ],
       listIntro: "What changes the price:",
       items: [
@@ -239,27 +262,31 @@ export const aiChatbotDevelopment: PageContent = {
       ],
     },
     {
-      // TODO(nayab): CASE STUDY. Replace the "Case study" card with a real, approved chatbot result.
+      // TODO(nayab): CASE STUDY. The slot below shows the first approved chatbot case study.
       kind: "features",
       id: "proof",
       eyebrow: "Proof",
-      heading: "Why trust me to build your chatbot?",
+      heading: "Why trust us to build your chatbot?",
       layout: "cards",
       paragraphs: [
-        "A chatbot is only as good as the tools around it. I am a full-stack developer, so I also build the website, forms and CRM the bot plugs into. Over five years, I have delivered 400+ projects for clients in the US, the UK and beyond.",
+        "A chatbot is only as good as the tools around it. Our agency is led by Nayab Gull, a full-stack developer, so we also build the website, forms and CRM the bot plugs into. Over five years, we have delivered 400+ projects for clients in the US, the UK and beyond.",
       ],
-      example: {
-        label: "Case study",
-        paragraphs: [
-          "I have no approved chatbot case study to share yet, and I will not make one up. Ask for a free demo instead, and test the bot with your own customer questions.",
-        ],
-      },
       outro: [
         "Want to know who builds your bot? Read ",
-        { text: "about me and how I work", href: "/about" },
+        { text: "about us and how we work", href: "/about" },
         ".",
       ],
     },
+    {
+      kind: "slot",
+      id: "case-studies",
+      source: "case-studies",
+      category: "chatbots",
+      eyebrow: "Results",
+      heading: "Chatbot case studies",
+    },
+    // Real reviews appear here once the Reviews collection ships; it renders nothing until then.
+    { kind: "slot", id: "reviews", source: "reviews", category: "chatbots" },
   ],
 
   faq: {
@@ -269,12 +296,12 @@ export const aiChatbotDevelopment: PageContent = {
       {
         question: "What is included in chat bot development?",
         answer:
-          "Chat bot development covers the full job. I plan what the bot should do, load your business info and write its rules. Then I connect it to your channels and tools, test it and launch it.",
+          "Chat bot development covers the full job. We plan what the bot should do, load your business info and write its rules. Then we connect it to your channels and tools, test it and launch it.",
       },
       {
         question: "Will the chatbot give wrong answers?",
         answer:
-          "It can, like any AI, so I lower the risk in three ways. The bot answers only from your info. It says so when it does not know, and it hands hard questions to a person.",
+          "It can, like any AI, so we lower the risk in three ways. The bot answers only from your info. It says so when it does not know, and it hands hard questions to a person.",
       },
       {
         question: "Can the chatbot book appointments and save leads?",
@@ -284,34 +311,31 @@ export const aiChatbotDevelopment: PageContent = {
       {
         question: "Do I need the WhatsApp Business API?",
         answer:
-          "For an automated bot on WhatsApp, yes. The free WhatsApp Business app does not allow bots. I set up the API with Meta and connect it to your bot. Meta charges for some messages, and you pay Meta directly.",
+          "For an automated bot on WhatsApp, yes. The free WhatsApp Business app does not allow bots. We set up the API with Meta and connect it to your bot. Meta charges for some messages, and you pay Meta directly.",
       },
       {
         question: "Can I change the answers later?",
         answer:
-          "Yes. When your prices, hours or services change, tell me and I update the bot. If you like, I can also show you how to edit simple answers yourself.",
+          "Yes. When your prices, hours or services change, tell us and we update the bot. If you like, we can also show you how to edit simple answers yourself.",
       },
       {
         question: "Who owns the accounts and the work?",
         answer:
-          "My clients do. In most projects, the client buys the tools in their own name, such as the chatbot platform, a WhatsApp Business account or a CRM. I build everything inside those accounts: the chatbot, the prompts and the full setup.\n\nAt launch, it all stays with the client. If a client would rather run on my accounts, I can do that too, at an extra cost.",
+          "Our clients do. In most projects, the client buys the tools in their own name, such as the chatbot platform, a WhatsApp Business account or a CRM. We build everything inside those accounts: the chatbot, the prompts and the full setup.\n\nAt launch, it all stays with the client. If a client would rather run on our accounts, we can do that too, at an extra cost.",
       },
       {
         question: "Do you work in US time zones?",
         answer:
-          "Yes. I am available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
+          "Yes. We are available for calls and messages every weekday from 9 AM to 3 PM Eastern Time (6 AM to noon Pacific). That covers the US morning and early afternoon.",
       },
     ],
   },
 
-  closing: {
+  ctaCard: {
     heading: "Ready to let a chatbot answer your customers?",
-    text: "Start with one channel and the questions you hear most. Tell me where your customers message you, and I will build a demo bot that answers with your own business info.",
-    form: {
-      heading: "Request your chatbot demo",
-      text: "No pressure and no obligation.",
-    },
-    band: true,
+    text: "Tell us where your customers message you, and we'll build a free demo bot.",
+    button: { label: "Get a free demo", href: "#hero-quote" },
+    link: { label: "Or contact us", href: "/contact" },
   },
 
   service: {

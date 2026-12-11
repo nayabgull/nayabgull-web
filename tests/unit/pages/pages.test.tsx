@@ -91,8 +91,16 @@ describe.each(PAGES.filter((page) => !page.noindex))("rendered page $path", (con
 
   it("opens and closes with the same primary CTA", () => {
     const ctas = page.links.filter((link) => link.href === STRATEGY_CALL_URL);
-    expect(ctas.length).toBeGreaterThanOrEqual(2);
     expect(new Set(ctas.map((cta) => cta.text))).toEqual(new Set([CALL_CTA.label]));
+    if (content.ctaCard) {
+      // Refreshed pages close with the CtaCard: its button repeats the hero's primary CTA.
+      expect(content.ctaCard.button).toEqual(content.hero.primaryCta);
+      expect(page.html).toContain('id="hero-quote"');
+      expect(page.html.match(/<form/g)).toHaveLength(1);
+      expect(ctas.length).toBeGreaterThanOrEqual(1);
+      return;
+    }
+    expect(ctas.length).toBeGreaterThanOrEqual(2);
     if (content.request?.type !== "demo") {
       expect(content.hero.primaryCta).toEqual(CALL_CTA);
       return;
@@ -107,9 +115,10 @@ describe.each(PAGES.filter((page) => !page.noindex))("rendered page $path", (con
     expect(page.html).not.toContain("Get my free quote");
   });
 
-  it("has the quote form in the hero of a money page and at the end of every page", () => {
+  it("has the quote form in the hero of a money page and a closing CTA at the end", () => {
     const forms = page.html.match(/<form/g) ?? [];
-    expect(forms).toHaveLength(content.hero.form ? 2 : 1);
+    const closingForm = content.ctaCard ? 0 : 1;
+    expect(forms).toHaveLength((content.hero.form ? 1 : 0) + closingForm);
     expect(page.html.lastIndexOf('id="quote"')).toBeGreaterThan(page.html.lastIndexOf('id="faq"'));
     // Money pages: everything except the text-only About page.
     expect(content.hero.form !== undefined).toBe(content.path !== "/about");

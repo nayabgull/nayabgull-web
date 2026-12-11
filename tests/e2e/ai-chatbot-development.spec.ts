@@ -25,17 +25,19 @@ test.describe("AI chatbot development page", () => {
     await expect(form).toBeInViewport();
   });
 
-  test("closing band: a second demo form and the call button", async ({ page }) => {
+  test("closing CtaCard: free demo goes to the hero form, a contact link, one form on the page", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     const closing = page.locator("#quote");
-    const form = closing.getByRole("form", { name: "Request your chatbot demo" });
-    await expect(form.locator('input[name="type"]')).toHaveValue("demo");
-    await expect(form.getByRole("button", { name: "Get my free demo" })).toBeVisible();
-    await expect(closing.getByRole("link", { name: "Book a free call" })).toHaveAttribute(
+    await expect(closing.getByRole("link", { name: "Or contact us" })).toHaveAttribute(
       "href",
-      STRATEGY_CALL_URL,
+      "/contact",
     );
-    await expect(page.getByRole("form")).toHaveCount(2);
+    await expect(page.getByRole("form")).toHaveCount(1);
+    await closing.getByRole("link", { name: "Get a free demo" }).click();
+    await expect(page).toHaveURL(/#hero-quote$/);
+    await expect(page.getByRole("form", { name: "Get a free demo" })).toBeInViewport();
   });
 
   test("chatbot vs AI agent: a table on desktop, stacked cards with no sideways scroll on a phone", async ({
@@ -64,7 +66,7 @@ test.describe("AI chatbot development page", () => {
     await page.goto(PATH);
     await expect(page.locator("#use-cases li")).toHaveCount(6);
     await expect(page.locator("#channels li")).toHaveCount(3);
-    await expect(page.locator("#process .stepper-step")).toHaveCount(4);
+    await expect(page.locator("#process .lit-step")).toHaveCount(4);
   });
 
   test("breadcrumb goes up to the AI automation hub, and the hub links back down", async ({
