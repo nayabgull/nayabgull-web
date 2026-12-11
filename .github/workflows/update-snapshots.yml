@@ -41,7 +41,7 @@ jobs:
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/serve
       - name: Regenerate baselines
-        run: BASE_URL=http://localhost:3000 pnpm test:responsive --update-snapshots=all
+        run: BASE_URL=http://localhost:3000 pnpm test:responsive --project=chromium --update-snapshots=all
       - name: Commit baselines to the snapshots branch
         id: commit
         run: |
